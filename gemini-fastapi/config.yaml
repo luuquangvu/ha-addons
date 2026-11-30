@@ -28,16 +28,14 @@ options:
   api_key: ""
   clients:
     - id: ""
-      secure_1psid: ""
-      secure_1psidts: ""
+      cookies: ""
       proxy: ""
   log_level: debug
 schema:
   api_key: password
   clients:
     - id: str?
-      secure_1psid: password?
-      secure_1psidts: password?
+      cookies: password?
       proxy: str?
   log_level: list(debug|info|warning|error|critical)
 webui: http://[HOST]:[PORT:8000]/docs

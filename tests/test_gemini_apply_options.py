@@ -18,6 +18,9 @@ from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[1] / "gemini-fastapi" / "scripts" / "apply_options.py"
 
+PSID_HEADER = "__Secure-1PSID=psid; __Secure-1PSIDTS=psidts"
+PSID2_HEADER = "__Secure-1PSID=psid-2; __Secure-1PSIDTS=psidts-2"
+
 
 def load_module() -> ModuleType:
     """Load apply_options.py without importing the hyphenated add-on directory."""
@@ -49,15 +52,13 @@ def assert_raises(
 def client(
     *,
     client_id: str = "",
-    secure_1psid: str = "psid",
-    secure_1psidts: str = "psidts",
+    cookies: str = PSID_HEADER,
     proxy: str = "",
 ) -> dict[str, str]:
     """Return one add-on client option mapping."""
     return {
         "id": client_id,
-        "secure_1psid": secure_1psid,
-        "secure_1psidts": secure_1psidts,
+        "cookies": cookies,
         "proxy": proxy,
     }
 
@@ -171,48 +172,34 @@ class ClientHelperTests(unittest.TestCase):
 
     def test_default_client_id_is_derived_from_the_cookie(self) -> None:
         """The default ID ignores cookie rotation and stays stable."""
-        account = client(secure_1psid="psid", secure_1psidts="psidts")
-        same_account = client(secure_1psid="psid", secure_1psidts="rotated")
-        other_account = client(secure_1psid="psid-2")
+        account = client()
+        same_account = client(cookies="__Secure-1PSID=psid; __Secure-1PSIDTS=rotated")
+        other_account = client(cookies="__Secure-1PSID=psid-2")
 
         assert ap.default_client_id(account) == ap.default_client_id(same_account)
         assert ap.default_client_id(account) != ap.default_client_id(other_account)
         assert ap.default_client_id(account).startswith("client-")
 
-    def test_complete_cookie_pair_is_authenticated(self) -> None:
-        """Both required cookies mark a client as authenticated."""
+    def test_complete_cookie_header_is_authenticated(self) -> None:
+        """A header naming __Secure-1PSID marks a client as signed in."""
         assert ap.validate_client_cookies(client(), 0)
 
-    def test_missing_secure_1psidts_is_rejected(self) -> None:
-        """A 1PSID without 1PSIDTS cannot sign in."""
+    def test_header_without_secure_1psid_is_rejected(self) -> None:
+        """A Cookie header that names no account cannot sign in."""
         error = assert_raises(
             ValueError,
             lambda: ap.validate_client_cookies(
-                client(secure_1psid="psid", secure_1psidts=""),
+                client(cookies="__Secure-1PSIDTS=psidts"),
                 2,
             ),
         )
 
-        assert "clients[2].secure_1psidts" in str(error)
-        assert "required" in str(error)
-
-    def test_missing_secure_1psid_is_rejected(self) -> None:
-        """A 1PSIDTS without 1PSID cannot sign in."""
-        error = assert_raises(
-            ValueError,
-            lambda: ap.validate_client_cookies(
-                client(secure_1psid="", secure_1psidts="psidts"),
-                1,
-            ),
-        )
-
-        assert "clients[1].secure_1psid" in str(error)
-        assert "required" in str(error)
+        assert "clients[2].cookies must include __Secure-1PSID" in str(error)
 
     def test_client_without_cookies_is_a_guest(self) -> None:
-        """An entry with neither cookie is a guest client."""
-        assert not ap.validate_client_cookies(client(secure_1psid="", secure_1psidts=""), 0)
-        assert not ap.validate_client_cookies(client(secure_1psid="  ", secure_1psidts="\t"), 0)
+        """An entry with no header is a guest client."""
+        assert not ap.validate_client_cookies(client(cookies=""), 0)
+        assert not ap.validate_client_cookies(client(cookies="  "), 0)
 
 
 class RedactProxyTests(unittest.TestCase):
@@ -237,39 +224,38 @@ class ApplyClientsTests(unittest.TestCase):
         """Each configured client maps to a contiguous upstream index."""
         env: dict[str, str] = {}
         first = client(proxy="")
-        second = client(secure_1psid="psid-2", secure_1psidts="psidts-2")
+        second = client(cookies=PSID2_HEADER)
         with redirect_stdout(io.StringIO()):
             ap.apply_clients(env, [first, second])
 
         assert env["CONFIG_GEMINI__CLIENTS__0__ID"] == ap.default_client_id(first)
-        assert env["CONFIG_GEMINI__CLIENTS__0__SECURE_1PSID"] == "psid"
+        assert env["CONFIG_GEMINI__CLIENTS__0__COOKIES"] == PSID_HEADER
         assert env["CONFIG_GEMINI__CLIENTS__1__ID"] == ap.default_client_id(second)
-        assert env["CONFIG_GEMINI__CLIENTS__1__SECURE_1PSID"] == "psid-2"
-        assert env["CONFIG_GEMINI__CLIENTS__1__SECURE_1PSIDTS"] == "psidts-2"
+        assert env["CONFIG_GEMINI__CLIENTS__1__COOKIES"] == PSID2_HEADER
 
     def test_blank_clients_are_skipped_without_shifting_ids(self) -> None:
         """Empty entries do not leave gaps but keep the account-derived ID."""
         env: dict[str, str] = {}
-        second = client(secure_1psid="psid-2", secure_1psidts="psidts-2")
+        second = client(cookies=PSID2_HEADER)
         with redirect_stdout(io.StringIO()):
             ap.apply_clients(
                 env,
                 [
-                    client(secure_1psid="", secure_1psidts=""),
+                    client(cookies=""),
                     second,
                 ],
             )
 
         assert env["CONFIG_GEMINI__CLIENTS__0__ID"] == ap.default_client_id(second)
-        assert env["CONFIG_GEMINI__CLIENTS__0__SECURE_1PSID"] == "psid-2"
+        assert env["CONFIG_GEMINI__CLIENTS__0__COOKIES"] == PSID2_HEADER
         assert "CONFIG_GEMINI__CLIENTS__1__ID" not in env
 
     def test_removing_an_earlier_client_keeps_later_ids(self) -> None:
         """A later account keeps its ID when an earlier entry is removed."""
         before: dict[str, str] = {}
         after: dict[str, str] = {}
-        first = client(secure_1psid="psid-1", secure_1psidts="psidts-1")
-        second = client(secure_1psid="psid-2", secure_1psidts="psidts-2")
+        first = client(cookies="__Secure-1PSID=psid-1; __Secure-1PSIDTS=psidts-1")
+        second = client(cookies=PSID2_HEADER)
         with redirect_stdout(io.StringIO()):
             ap.apply_clients(before, [first, second])
             ap.apply_clients(after, [second])
@@ -282,8 +268,7 @@ class ApplyClientsTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             ap.apply_clients(env, [client(proxy="")])
 
-        assert env["CONFIG_GEMINI__CLIENTS__0__SECURE_1PSID"] == "psid"
-        assert env["CONFIG_GEMINI__CLIENTS__0__SECURE_1PSIDTS"] == "psidts"
+        assert env["CONFIG_GEMINI__CLIENTS__0__COOKIES"] == PSID_HEADER
         assert env["CONFIG_GEMINI__CLIENTS__0__PROXY"] == ""
         assert "CONFIG_GEMINI__CLIENTS__0__IMPERSONATE" not in env
 
@@ -331,7 +316,7 @@ class ApplyClientsTests(unittest.TestCase):
         output = stdout.getvalue()
         assert "psid" not in output
         assert "psidts" not in output
-        assert "CONFIG_GEMINI__CLIENTS__0__SECURE_1PSID=***" in output
+        assert "CONFIG_GEMINI__CLIENTS__0__COOKIES=***" in output
 
     def test_clients_must_be_a_list(self) -> None:
         """A non-list clients option is rejected."""
@@ -360,7 +345,7 @@ class ApplyClientsTests(unittest.TestCase):
             ValueError,
             lambda: ap.apply_clients(
                 {},
-                [client(secure_1psid="psid"), client(secure_1psid="psid", proxy="socks5://x")],
+                [client(), client(proxy="socks5://x")],
             ),
         )
 
@@ -375,8 +360,7 @@ class ApplyClientsTests(unittest.TestCase):
 
         assert account_count == 0
         assert env["CONFIG_GEMINI__CLIENTS__0__ID"] == ap.GUEST_CLIENT_ID
-        assert env["CONFIG_GEMINI__CLIENTS__0__SECURE_1PSID"] == ""
-        assert env["CONFIG_GEMINI__CLIENTS__0__SECURE_1PSIDTS"] == ""
+        assert env["CONFIG_GEMINI__CLIENTS__0__COOKIES"] == ""
         assert "guest mode" in stdout.getvalue()
 
     def test_blank_entries_start_one_guest_client(self) -> None:
@@ -386,8 +370,8 @@ class ApplyClientsTests(unittest.TestCase):
             account_count = ap.apply_clients(
                 env,
                 [
-                    client(secure_1psid="", secure_1psidts=""),
-                    client(secure_1psid=" ", secure_1psidts="\t"),
+                    client(cookies=""),
+                    client(cookies="  "),
                 ],
             )
 
@@ -400,19 +384,19 @@ class ApplyClientsTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             account_count = ap.apply_clients(
                 {},
-                [client(secure_1psid="psid-1"), client(secure_1psid="psid-2")],
+                [client(cookies="__Secure-1PSID=psid-1"), client(cookies="__Secure-1PSID=psid-2")],
             )
 
         assert account_count == 2
 
-    def test_incomplete_cookie_pair_is_rejected(self) -> None:
-        """A half-configured account fails instead of silently becoming a guest."""
+    def test_header_without_secure_1psid_is_rejected(self) -> None:
+        """A header that names no account fails instead of silently becoming a guest."""
         error = assert_raises(
             ValueError,
-            lambda: ap.apply_clients({}, [client(secure_1psidts="")]),
+            lambda: ap.apply_clients({}, [client(cookies="__Secure-1PSIDTS=psidts")]),
         )
 
-        assert "clients[0].secure_1psidts" in str(error)
+        assert "clients[0].cookies must include __Secure-1PSID" in str(error)
 
 
 class BuildEnvironmentTests(unittest.TestCase):
@@ -456,7 +440,7 @@ class BuildEnvironmentTests(unittest.TestCase):
         assert env["CONFIG_SERVER__API_KEY"] == "secret"
         assert "CONFIG_LOGGING__LEVEL" not in env
         assert env["CONFIG_GEMINI__CLIENTS__0__ID"] == ap.GUEST_CLIENT_ID
-        assert env["CONFIG_GEMINI__CLIENTS__0__SECURE_1PSID"] == ""
+        assert env["CONFIG_GEMINI__CLIENTS__0__COOKIES"] == ""
 
     def test_unset_values_are_skipped(self) -> None:
         """None and blank option values do not override the environment."""
@@ -514,7 +498,7 @@ class BuildEnvironmentTests(unittest.TestCase):
         options = {
             "clients": [
                 client(),
-                client(secure_1psid="psid-2", secure_1psidts="psidts-2"),
+                client(cookies=PSID2_HEADER),
             ]
         }
         with (
@@ -523,8 +507,8 @@ class BuildEnvironmentTests(unittest.TestCase):
         ):
             env = ap.build_environment(options)
 
-        assert env["CONFIG_GEMINI__CLIENTS__0__SECURE_1PSID"] == "psid"
-        assert env["CONFIG_GEMINI__CLIENTS__1__SECURE_1PSID"] == "psid-2"
+        assert env["CONFIG_GEMINI__CLIENTS__0__COOKIES"] == PSID_HEADER
+        assert env["CONFIG_GEMINI__CLIENTS__1__COOKIES"] == PSID2_HEADER
 
     def test_guest_mode_uses_a_fresh_cookie_cache(self) -> None:
         """Guest mode cannot reuse cookies cached for a removed account."""
@@ -621,8 +605,7 @@ class MainTests(unittest.TestCase):
                 client(client_id="main"),
                 client(
                     client_id="backup",
-                    secure_1psid="psid-2",
-                    secure_1psidts="psidts-2",
+                    cookies=PSID2_HEADER,
                 ),
             ],
         }
@@ -644,7 +627,7 @@ class MainTests(unittest.TestCase):
         assert env["CONFIG_LOGGING__LEVEL"] == "DEBUG"
         assert env["CONFIG_GEMINI__CLIENTS__0__ID"] == "main"
         assert env["CONFIG_GEMINI__CLIENTS__1__ID"] == "backup"
-        assert env["CONFIG_GEMINI__CLIENTS__1__SECURE_1PSID"] == "psid-2"
+        assert env["CONFIG_GEMINI__CLIENTS__1__COOKIES"] == PSID2_HEADER
         assert env["EXISTING"] == "1"
 
     def test_missing_options_file_starts_in_guest_mode(self) -> None:
@@ -668,7 +651,7 @@ class MainTests(unittest.TestCase):
 
     def test_blank_clients_start_in_guest_mode(self) -> None:
         """An all-empty account list starts the server in guest mode."""
-        options = {"clients": [client(secure_1psid="", secure_1psidts="")]}
+        options = {"clients": [client(cookies="")]}
         stdout = io.StringIO()
         with (
             mock.patch.object(ap, "load_options", return_value=options),
@@ -683,9 +666,9 @@ class MainTests(unittest.TestCase):
         env = execve.call_args.args[2]
         assert env["CONFIG_GEMINI__CLIENTS__0__ID"] == ap.GUEST_CLIENT_ID
 
-    def test_incomplete_cookie_pair_is_reported(self) -> None:
-        """An account with only one cookie fails with a clear error."""
-        options = {"clients": [client(secure_1psid="psid", secure_1psidts="")]}
+    def test_header_without_secure_1psid_is_reported(self) -> None:
+        """An account whose header names no __Secure-1PSID fails with a clear error."""
+        options = {"clients": [client(cookies="__Secure-1PSIDTS=psidts")]}
         stderr = io.StringIO()
         with (
             mock.patch.object(ap, "load_options", return_value=options),
@@ -698,7 +681,7 @@ class MainTests(unittest.TestCase):
 
         assert result == 1
         assert "[ERROR] Invalid add-on option" in stderr.getvalue()
-        assert "clients[0].secure_1psidts" in stderr.getvalue()
+        assert "clients[0].cookies must include __Secure-1PSID" in stderr.getvalue()
         execve.assert_not_called()
 
     def test_options_file_is_read_and_applied(self) -> None:
@@ -706,8 +689,7 @@ class MainTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             options_path = Path(temp_dir) / "options.json"
             options_path.write_text(
-                '{"log_level": "info", "clients": ['
-                '{"secure_1psid": "psid", "secure_1psidts": "psidts"}]}',
+                json.dumps({"log_level": "info", "clients": [{"cookies": PSID_HEADER}]}),
                 encoding="utf-8",
             )
             with (
@@ -721,7 +703,7 @@ class MainTests(unittest.TestCase):
             assert result == 0
             env = execve.call_args.args[2]
             assert env["CONFIG_LOGGING__LEVEL"] == "INFO"
-            assert env["CONFIG_GEMINI__CLIENTS__0__SECURE_1PSID"] == "psid"
+            assert env["CONFIG_GEMINI__CLIENTS__0__COOKIES"] == PSID_HEADER
 
 
 class EntryPointTests(unittest.TestCase):

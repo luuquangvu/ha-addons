@@ -22,11 +22,11 @@ OPTION_ENV_NAMES: dict[str, str] = {
 CLIENT_ENV_PREFIX = "CONFIG_GEMINI__CLIENTS__"
 CLIENT_FIELDS: dict[str, str] = {
     "id": "ID",
-    "secure_1psid": "SECURE_1PSID",
-    "secure_1psidts": "SECURE_1PSIDTS",
+    "cookies": "COOKIES",
     "proxy": "PROXY",
 }
-SECRET_FIELDS = frozenset({"api_key", "secure_1psid", "secure_1psidts"})
+SECRET_FIELDS = frozenset({"api_key", "cookies"})
+COOKIE_PSID = "__Secure-1PSID"
 UPPERCASE_OPTIONS = frozenset({"log_level"})
 GUEST_CLIENT_ID = "guest"
 GUEST_COOKIE_PATH_PREFIX = "/tmp/gemini-fastapi-guest-cache"
@@ -81,36 +81,44 @@ def redact_proxy(value: str) -> str:
     return f"{scheme}://***@{host}" if separator else f"***@{host}"
 
 
-def default_client_id(client: dict[str, Any]) -> str:
-    """Return a stable client ID derived from the account's required cookie.
+def cookie_header_value(header: str | None, name: str) -> str | None:
+    """Return one cookie's value from a Cookie request header, or None."""
+    for pair in (header or "").split(";"):
+        key, separator, value = pair.strip().partition("=")
+        if separator and key == name:
+            return value
+    return None
 
-    Deriving the ID from __Secure-1PSID keeps it stable when the account list
-    is reordered, when entries are removed, or when a previously empty entry is
-    filled. Users can still set an explicit readable ID in the options.
+
+def default_client_id(client: dict[str, Any]) -> str:
+    """Return a stable client ID derived from the account's __Secure-1PSID.
+
+    Deriving the ID from the cookie keeps it stable when the account list is
+    reordered, when entries are removed, or when a previously empty entry is
+    filled. Rotating __Secure-1PSIDTS does not change it. Users can still set
+    an explicit readable ID in the options.
     """
-    psid = format_value(client.get("secure_1psid")) or ""
+    header = format_value(client.get("cookies"))
+    psid = cookie_header_value(header, COOKIE_PSID) or ""
     digest = hashlib.sha256(psid.encode("utf-8")).hexdigest()
     return f"client-{digest[:12]}"
 
 
 def validate_client_cookies(client: dict[str, Any], position: int) -> bool:
-    """Validate one client's cookie pair and return whether it is authenticated.
+    """Validate one client's Cookie header and return whether it is signed in.
 
-    Gemini FastAPI needs both __Secure-1PSID and __Secure-1PSIDTS to sign in.
-    An entry with only one of them cannot authenticate and is rejected instead
-    of silently running as a guest. An entry with neither cookie is a guest
+    Gemini FastAPI needs the Cookie header of a signed-in request, which must
+    name __Secure-1PSID. A header that names no account is rejected instead of
+    silently running as a guest. An entry with no header at all is a guest
     client: it can answer text prompts but has no history, uploads, or model
     choice.
     """
-    secure_1psid = format_value(client.get("secure_1psid"))
-    secure_1psidts = format_value(client.get("secure_1psidts"))
-
-    if secure_1psid is not None and secure_1psidts is None:
-        raise ValueError(f"clients[{position}].secure_1psidts is required when secure_1psid is set")
-    if secure_1psidts is not None and secure_1psid is None:
-        raise ValueError(f"clients[{position}].secure_1psid is required when secure_1psidts is set")
-
-    return secure_1psid is not None and secure_1psidts is not None
+    header = format_value(client.get("cookies"))
+    if header is None:
+        return False
+    if cookie_header_value(header, COOKIE_PSID) is None:
+        raise ValueError(f"clients[{position}].cookies must include __Secure-1PSID")
+    return True
 
 
 def display_client_value(field: str, value: str) -> str:

@@ -37,32 +37,30 @@ Tích hợp trực tiếp trí tuệ nhân tạo Gemini của Google vào hệ s
 
 1. Thêm kho lưu trữ [**luuquangvu/ha-addons**](https://github.com/luuquangvu/ha-addons) vào Cửa hàng App của Home Assistant.
 2. Tìm và cài đặt **Gemini FastAPI**.
-3. Nhập cả hai cookie vào tab **Cấu hình** trước khi dùng App làm tác nhân hội thoại.
+3. Nhập header `Cookie` của Gemini vào tab **Cấu hình** trước khi dùng App làm tác nhân hội thoại.
 
-### Bước 2: Lấy Cookie Xác thực
+### Bước 2: Lấy Header Cookie Xác thực
 
 1. Mở cửa sổ trình duyệt **Ẩn danh (Private/Incognito)**.
 2. Đăng nhập vào [https://gemini.google.com](https://gemini.google.com) bằng tài khoản Google phụ.
 3. Mở **Công cụ nhà phát triển** (F12 hoặc Chuột phải > Kiểm tra).
-4. Chuyển đến tab **Application** (Chrome/Edge) hoặc **Storage** (Firefox).
-5. Trong mục **Cookies**, chọn `https://gemini.google.com` và lấy các giá trị:
-   - `__Secure-1PSID`
-   - `__Secure-1PSIDTS`
+4. Mở tab **Network** và tải lại trang.
+5. Chọn một request tới `gemini.google.com`, rồi trong **Request Headers** sao chép giá trị của `Cookie`.
+   - Giá trị phải có `__Secure-1PSID`; phần còn lại của bộ cookie đã đăng nhập (`__Secure-1PSIDTS`, `SID`, `HSID`, `SSID`, `APISID`, `SAPISID`, `OSID`, ...) là thứ Google hiện yêu cầu.
 6. **Đóng cửa sổ ẩn danh ngay lập tức** sau khi sao chép để tránh xung đột phiên đăng nhập.
 
 ### Bước 3: Cấu hình App
 
 1. Mở App **Gemini FastAPI** và chuyển đến tab **Cấu hình**.
-2. Trong mục **Tài khoản Gemini**, dán các giá trị vừa lấy vào tài khoản đầu tiên:
-   - **Cookie Secure 1PSID** (bắt buộc): `__Secure-1PSID`
-   - **Cookie Secure 1PSIDTS** (bắt buộc): `__Secure-1PSIDTS`
-3. **(Tùy chọn)** Nếu dùng nhiều tài khoản Google, nhấn **Add** trong mục **Tài khoản Gemini** và nhập cookie cho tài khoản tiếp theo.
+2. Trong mục **Tài khoản Gemini**, dán header Cookie vào tài khoản đầu tiên:
+   - **Header Cookie** (bắt buộc để đăng nhập): toàn bộ giá trị `Cookie`, phải có `__Secure-1PSID`
+3. **(Tùy chọn)** Nếu dùng nhiều tài khoản Google, nhấn **Add** trong mục **Tài khoản Gemini** và nhập header cho tài khoản tiếp theo.
 4. **(Khuyến nghị)** Bảo mật endpoint API bằng cách nhập **API key**.
 5. Giữ các tùy chọn còn lại ở giá trị mặc định trừ khi bạn cần xử lý sự cố.
 6. Nhấn **Lưu**.
 
 > [!NOTE]
-> Mỗi tài khoản cần **cả hai** cookie. Nếu chỉ điền một cookie, App sẽ dừng và báo lỗi rõ ràng. Nếu không cấu hình tài khoản nào, App sẽ chạy ở **chế độ khách**: có thể trả lời câu hỏi văn bản nhưng không có lịch sử hội thoại, không tải tệp lên và không chọn được mô hình.
+> Header Cookie không có `__Secure-1PSID` sẽ bị từ chối với lỗi rõ ràng. Nếu không cấu hình tài khoản nào, App sẽ chạy ở **chế độ khách**: có thể trả lời câu hỏi văn bản nhưng không có lịch sử hội thoại, không tải tệp lên và không chọn được mô hình.
 
 > [!IMPORTANT]
 > Cấu hình chỉ được quản lý trong tab **Cấu hình**. App sử dụng tệp `config/config.yaml` mặc định của upstream đi kèm trong image và không còn tạo, sao chép hay gộp tệp cấu hình trong `/homeassistant/gemini-fastapi/config`. Chỉ các tùy chọn bên dưới là có thể thay đổi; các cài đặt khác của upstream dùng giá trị mặc định. Ở lần khởi động đầu tiên sau khi cập nhật, App sẽ xóa thư mục cấu hình cũ `/homeassistant/gemini-fastapi/config` và chuyển dữ liệu hội thoại cũ `/homeassistant/gemini-fastapi/data` vào vùng lưu trữ `/data` riêng. Nếu chưa có tài khoản, App sẽ khởi động ở chế độ khách: hãy nhập cookie và API key trong tab **Cấu hình** rồi khởi động lại. `/homeassistant` vẫn được gắn cho lần di chuyển này và sẽ được bỏ ở một bản phát hành sau. Nếu thư mục không khả dụng, App vẫn khởi động và thử lại ở lần sau.
@@ -78,25 +76,24 @@ Tích hợp trực tiếp trí tuệ nhân tạo Gemini của Google vào hệ s
 | ----------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `api_key`   | trống               | Token tùy chọn mà ứng dụng dùng API phải gửi kèm. Để trống nếu không muốn xác thực.                                                       |
 | `log_level` | `debug`             | Mức ghi log của App: `debug`, `info`, `warning`, `error` hoặc `critical`.                                                                 |
-| `clients`   | một tài khoản trống | Danh sách tài khoản Gemini. Mỗi mục cần cả hai cookie và có thể có ID client, proxy. Nếu không có tài khoản nào, App chạy ở chế độ khách. |
+| `clients`   | một tài khoản trống | Danh sách tài khoản Gemini. Mỗi mục cần header Cookie và có thể có ID client, proxy. Nếu không có tài khoản nào, App chạy ở chế độ khách. |
 
 #### Các trường của tài khoản Gemini
 
-| Trường           | Mô tả                                                                                                         |
-| ---------------- | ------------------------------------------------------------------------------------------------------------- |
-| `id`             | Tùy chọn. Để trống để tạo ID ổn định từ cookie tài khoản. Đặt rõ nếu muốn tên dễ đọc hoặc cần ghim tài khoản. |
-| `secure_1psid`   | **Bắt buộc** cùng với `secure_1psidts`. Cookie `__Secure-1PSID` lấy từ `gemini.google.com`.                   |
-| `secure_1psidts` | **Bắt buộc** cùng với `secure_1psid`. Cookie `__Secure-1PSIDTS` lấy từ `gemini.google.com`.                   |
-| `proxy`          | Proxy tùy chọn cho tài khoản này, ví dụ `socks5://127.0.0.1:1080`. Để trống để kết nối trực tiếp.             |
+| Trường    | Mô tả                                                                                                                                           |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`      | Tùy chọn. Để trống để tạo ID ổn định từ `__Secure-1PSID` trong header. Đặt rõ nếu muốn tên dễ đọc hoặc cần ghim tài khoản.                      |
+| `cookies` | **Bắt buộc để đăng nhập.** Header `Cookie` của request đã đăng nhập tới `gemini.google.com`; phải có `__Secure-1PSID`. Để trống nếu muốn khách. |
+| `proxy`   | Proxy tùy chọn cho tài khoản này, ví dụ `socks5://127.0.0.1:1080`. Để trống để kết nối trực tiếp.                                               |
 
 ### Nhiều tài khoản Gemini
 
 Mỗi mục trong **Tài khoản Gemini** được áp dụng thành một client Gemini riêng của upstream. Yêu cầu sẽ được phân tán trên tất cả tài khoản đã cấu hình, giúp giảm giới hạn tần suất của từng tài khoản.
 
-- Mỗi tài khoản cần cả cookie `__Secure-1PSID` và `__Secure-1PSIDTS`. Mục chỉ có một trong hai cookie sẽ bị từ chối với lỗi rõ ràng.
+- Header `cookies` phải có `__Secure-1PSID`; header không nêu tài khoản nào sẽ bị từ chối với lỗi rõ ràng. Mục để trống là khách.
 - Nếu không cấu hình tài khoản nào, App chạy ở chế độ khách mà không dùng lại cookie đã lưu của tài khoản cũ. Phiên khách có thể trả lời câu hỏi văn bản nhưng không có lịch sử hội thoại, không tải tệp lên và không chọn được mô hình.
 - Upstream khởi tạo các tài khoản lần lượt, nên mỗi tài khoản thêm có thể làm thời gian khởi động tăng tới 30 giây.
-- ID client tự sinh được tạo từ cookie `__Secure-1PSID`, nên việc thêm, xóa hoặc đổi thứ tự tài khoản không làm thay đổi lịch sử hội thoại. Xoay cookie `1PSIDTS` không đổi ID; xoay cookie `1PSID` sẽ đổi ID, nên hãy đặt `id` rõ ràng nếu cần giữ lịch sử.
+- ID client tự sinh được tạo từ `__Secure-1PSID` trong header, nên việc thêm, xóa hoặc đổi thứ tự tài khoản không làm thay đổi lịch sử hội thoại. Xoay `__Secure-1PSIDTS` không đổi ID; xoay `__Secure-1PSID` sẽ đổi ID, nên hãy đặt `id` rõ ràng nếu cần giữ lịch sử.
 - Đặt `id` rõ ràng nếu muốn tên dễ đọc hoặc cần ghim tài khoản khi cookie thay đổi.
 - Nếu đang nâng cấp và muốn tiếp tục hội thoại được lưu dưới ID client cũ (ví dụ `client-id-1`), hãy đặt rõ `id` đó cho tài khoản.
 - Dùng **URL proxy** khác nhau cho từng tài khoản nếu các tài khoản cần kết nối qua proxy riêng.
@@ -135,8 +132,7 @@ services:
       - "TZ=Asia/Ho_Chi_Minh"
       - "CONFIG_SERVER__API_KEY=your-api-key"
       - "CONFIG_GEMINI__CLIENTS__0__ID=main-client"
-      - "CONFIG_GEMINI__CLIENTS__0__SECURE_1PSID=your-1psid"
-      - "CONFIG_GEMINI__CLIENTS__0__SECURE_1PSIDTS=your-1psidts"
+      - "CONFIG_GEMINI__CLIENTS__0__COOKIES=__Secure-1PSID=...; __Secure-1PSIDTS=...; SID=...; HSID=...; SSID=...; APISID=...; SAPISID=...; OSID=..."
       - "GEMINI_COOKIE_PATH=/app/cache"
 ```
 
@@ -149,8 +145,7 @@ docker run -d --name gemini-fastapi \
   -v ./cache:/app/cache \
   -e "CONFIG_SERVER__API_KEY=your-api-key" \
   -e "CONFIG_GEMINI__CLIENTS__0__ID=main-client" \
-  -e "CONFIG_GEMINI__CLIENTS__0__SECURE_1PSID=your-1psid" \
-  -e "CONFIG_GEMINI__CLIENTS__0__SECURE_1PSIDTS=your-1psidts" \
+  -e "CONFIG_GEMINI__CLIENTS__0__COOKIES=__Secure-1PSID=...; __Secure-1PSIDTS=...; SID=...; HSID=...; SSID=...; APISID=...; SAPISID=...; OSID=..." \
   -e "GEMINI_COOKIE_PATH=/app/cache" \
   ghcr.io/luuquangvu/gemini-fastapi:latest
 ```
@@ -162,8 +157,8 @@ docker run -d --name gemini-fastapi \
 
 ## Xử lý Sự cố
 
-- **Lỗi Xác thực**: Nếu log báo lỗi khởi tạo, cookie phiên làm việc của bạn có thể đã hết hạn. Vui lòng thực hiện lại quy trình lấy cookie. Cần cả cookie `__Secure-1PSID` và `__Secure-1PSIDTS`.
-- **Chế độ khách**: Nếu không cấu hình tài khoản nào, App chạy ở chế độ khách và chỉ trả lời được câu hỏi văn bản. Nhập cả hai cookie trong tab **Cấu hình** để bật lịch sử hội thoại, tải tệp lên và chọn mô hình.
+- **Lỗi Xác thực**: Nếu log báo lỗi khởi tạo, cookie phiên làm việc của bạn có thể đã hết hạn. Hãy thực hiện lại quy trình và dán header `Cookie` mới; header phải có `__Secure-1PSID` cùng phần còn lại của bộ cookie đã đăng nhập.
+- **Chế độ khách**: Nếu không cấu hình tài khoản nào, hoặc Google không còn chấp nhận header, App chạy ở chế độ khách và chỉ trả lời được câu hỏi văn bản. Nhập header `Cookie` mới trong tab **Cấu hình** để bật lịch sử hội thoại, tải tệp lên và chọn mô hình.
 - **Lỗi Kết nối**: Đảm bảo cổng `8000` có thể truy cập được và tùy chọn `api_key` khớp chính xác với cấu hình trong Home Assistant.
 - **Độ ổn định của phiên**: Nếu cookie thường xuyên hết hạn, hãy sử dụng Firefox để trích xuất cookie. Các phiên bản gần đây của các trình duyệt dựa trên Chromium sử dụng "Device Bound Session Credentials", giúp tăng cường bảo mật nhưng khiến cookie chỉ có hiệu lực trong vài giờ và không thể gia hạn.
 
