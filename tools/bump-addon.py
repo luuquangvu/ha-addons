@@ -16,9 +16,9 @@ import yaml
 
 CALLOUT_NOTE = (
     "> [!NOTE]\n"
-    "> If you find this addon useful, please consider giving it a ⭐ on"
-    " [GitHub](https://github.com/luuquangvu/ha-addons) to support my work"
-    " and help others discover it. Thank you very much! ❤️"
+    "> If you find this addon useful, I would greatly appreciate it if "
+    "you could give this project a ⭐ on [GitHub](https://github.com/luuquangvu/ha-addons) "
+    "to support it and help others discover it. Thank you very much! ❤️"
 )
 
 
