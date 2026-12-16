@@ -25,6 +25,6 @@ WORKDIR /app
 COPY --chmod=755 scripts/run.sh /app/run.sh
 COPY scripts/apply_options.py /app/apply_options.py
 
-ENTRYPOINT ["/usr/bin/tini", "--", "/app/run.sh"]
+ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/app/run.sh"]
 
 CMD ["python", "/app/apply_options.py"]
