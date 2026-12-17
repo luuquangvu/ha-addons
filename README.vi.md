@@ -9,7 +9,7 @@ Tích hợp các công nghệ trí tuệ nhân tạo tiên tiến vào hệ sinh
 ## Nội dung Kho lưu trữ
 
 - **Google Gemini cho Home Assistant (Gemini FastAPI)**
-  - Tích hợp **Google Gemini** vào nhà thông minh hoàn toàn miễn phí. Đây là một cổng API tương thích với OpenAI sử dụng session cookie trình duyệt, giúp loại bỏ nhu cầu sử dụng Google Cloud API key. Ứng dụng hỗ trợ ghi nhớ lịch sử hội thoại, xử lý đa phương thức, cung cấp câu trả lời thời gian thực với Google Search và hỗ trợ nhiều tài khoản Gemini để cân bằng tải ngay trong Home Assistant Assist.
+  - Tích hợp **Google Gemini** vào nhà thông minh hoàn toàn miễn phí. Đây là một cổng API tương thích với OpenAI và Gemini-native `v1` sử dụng session cookie trình duyệt, giúp loại bỏ nhu cầu sử dụng Google Cloud API key. Ứng dụng hỗ trợ ghi nhớ lịch sử hội thoại, xử lý đa phương thức, cung cấp câu trả lời thời gian thực với Google Search và hỗ trợ nhiều tài khoản Gemini để cân bằng tải ngay trong Home Assistant Assist.
   - **📖 Hướng dẫn Chi tiết:** [Xem hướng dẫn đầy đủ tại đây →](gemini-fastapi/README.vi.md)
 
 - **Giọng nói tiếng Việt cho Home Assistant (Wyoming Vietnamese)**
@@ -48,7 +48,7 @@ Nhấp vào nút bên dưới để tự động thêm kho lưu trữ vào Assis
 
 - **Hỗ trợ**: Báo lỗi hoặc đóng góp ý kiến qua [GitHub Issues](https://github.com/luuquangvu/ha-addons/issues).
 - **Lời cảm ơn**:
-  - **Gemini FastAPI**: Xây dựng dựa trên dự án [HanaokaYuzu/Gemini-API](https://github.com/HanaokaYuzu/Gemini-API).
+  - **Gemini FastAPI**: Dựa trên [luuquangvu/Gemini-FastAPI](https://github.com/luuquangvu/Gemini-FastAPI) (bản fork của [Nativu5/Gemini-FastAPI](https://github.com/Nativu5/Gemini-FastAPI)) và sử dụng [HanaokaYuzu/Gemini-API](https://github.com/HanaokaYuzu/Gemini-API) cùng bản fork [luuquangvu/Gemini-API](https://github.com/luuquangvu/Gemini-API).
   - **Wyoming Vietnamese**: Sử dụng mô hình và thư viện từ [nghimestudio/nghitts](https://github.com/nghimestudio/nghitts), [zeroweight-ai/ZeroTTS](https://github.com/zeroweight-ai/ZeroTTS), [hynt](https://huggingface.co/hynt), [g-group-ai-lab](https://huggingface.co/g-group-ai-lab), [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) và [Wyoming Protocol](https://github.com/OHF-Voice/wyoming).
 
 ## Giấy phép

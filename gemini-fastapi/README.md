@@ -4,7 +4,7 @@
 
 **🇺🇸 English | [🇻🇳 Tiếng Việt](README.vi.md)**
 
-Integrate Google's state-of-the-art Gemini AI directly into your Home Assistant ecosystem. This App provides an OpenAI-compatible API bridge, empowering Home Assistant Assist, conversation agents, and automation scripts with advanced generative AI capabilities without requiring a Google Cloud API key.
+Integrate Google's state-of-the-art Gemini AI directly into your Home Assistant ecosystem. This App provides an OpenAI-compatible and Gemini-native `v1` API bridge, empowering Home Assistant Assist, conversation agents, and automation scripts with advanced generative AI capabilities without requiring a Google Cloud API key.
 
 > [!NOTE]
 > This App utilizes a specialized fork of [Gemini-FastAPI](https://github.com/luuquangvu/Gemini-FastAPI) optimized for seamless Home Assistant integration and rapid updates.
@@ -13,12 +13,12 @@ Integrate Google's state-of-the-art Gemini AI directly into your Home Assistant 
 
 ## Technical Features
 
-- **OpenAI-Compatible API**: Seamlessly integrates with any Home Assistant component or third-party client supporting the OpenAI API standard.
-- **Model Support**: Access Gemini Pro, Gemini Flash Thinking, and Gemini Flash models.
+- **OpenAI-Compatible and Gemini-Native APIs**: Seamlessly integrates with any Home Assistant component or third-party client supporting the OpenAI API standard, and also exposes the stable Gemini `v1` endpoints used by Google's Gen AI SDKs.
+- **Dynamic Model Discovery**: Models are discovered from each Gemini account at startup and names come from Google. Call `GET /v1/models` to see what your accounts can serve; avoid hardcoding model names since they change as new models are released.
 - **Cookie-Based Authentication**: Access Gemini via standard browser session cookies, bypassing complex Google Cloud Project configurations.
 - **Conversation Context**: Supports multi-turn dialogue with memory, enabling more natural interactions for smart home control.
 - **Google Search Grounding**: Leverages real-time web information for accurate response generation.
-- **Multimodal Capabilities**: Native support for processing text, images, and file attachments in automations.
+- **Multimodal Capabilities**: Native support for processing text, images, audio, and file attachments in automations; generated images, videos, and audio are stored and returned as links.
 - **Multi-Account Support**: Add multiple Gemini accounts to spread requests across them and reduce rate limits.
 - **Home Assistant Optimized**: Designed for local execution with simple configuration from the App's **Configuration** tab.
 
@@ -45,8 +45,8 @@ Integrate Google's state-of-the-art Gemini AI directly into your Home Assistant 
 2. Log in to [https://gemini.google.com](https://gemini.google.com) with your secondary Google account.
 3. Open **Developer Tools** (F12 or Right-click > Inspect).
 4. Open the **Network** tab and reload the page.
-5. Select any request to `gemini.google.com`, then under **Request Headers** copy the value of `Cookie`.
-   - It must include `__Secure-1PSID`; the rest of the signed-in set (`__Secure-1PSIDTS`, `SID`, `HSID`, `SSID`, `APISID`, `SAPISID`, `OSID`, ...) is what Google now requires.
+5. Select any request to `gemini.google.com`, then under **Request Headers** copy the entire raw `Cookie` value (`name=value; name2=value2; ...`).
+   - It must include `__Secure-1PSID`; the live `processSession` transport also needs `__Secure-1PSIDTS`, `SAPISID` / `__Secure-1PAPISID`, and the rest of the signed-in cookie set (`SID`, `HSID`, `SSID`, `APISID`, `OSID`, ...) for request signing and BotGuard.
 6. **Close the incognito window immediately** after copying to prevent session conflicts.
 
 ### Step 3: App Configuration
@@ -61,6 +61,8 @@ Integrate Google's state-of-the-art Gemini AI directly into your Home Assistant 
 
 > [!NOTE]
 > A Cookie header that does not name `__Secure-1PSID` is rejected with a clear error. If no account is configured at all, the App starts in **guest mode**: it can answer text prompts, but it has no conversation history, no file uploads, and no model choice.
+
+<!-- MD028/no-blanks-blockquote: Blank line inside blockquote -->
 
 > [!IMPORTANT]
 > Configuration is managed only from the **Configuration** tab. The App uses the upstream default `config/config.yaml` shipped inside its image and no longer creates, copies, or merges a configuration file in `/homeassistant/gemini-fastapi/config`. Only the options listed below are configurable; all other upstream settings use their defaults. On the first start after updating, the App removes the old `/homeassistant/gemini-fastapi/config` folder and moves the old `/homeassistant/gemini-fastapi/data` into its own `/data` storage. If no account is configured yet, the App starts in guest mode: enter your cookies and API key in the Configuration tab and restart it. `/homeassistant` is still mounted for this one-time migration and will be removed in a future release. If the folder is unavailable, the App still starts and retries the migration on a later start.
@@ -85,6 +87,12 @@ Integrate Google's state-of-the-art Gemini AI directly into your Home Assistant 
 | `id`      | Optional. Leave empty to derive a stable ID from `__Secure-1PSID` inside the header. Set an explicit ID if you want a readable name or need to pin an account. |
 | `cookies` | **Required to sign in.** The `Cookie` request header from a signed-in `gemini.google.com` session; it must include `__Secure-1PSID`. Leave empty for a guest.  |
 | `proxy`   | Optional proxy for this account, for example `socks5://127.0.0.1:1080`. Leave empty for a direct connection.                                                   |
+
+### API Surfaces and Model Names
+
+The App serves both OpenAI-compatible endpoints for Home Assistant and the stable Gemini-native `v1` endpoints used by Google's Gen AI SDKs. OpenAI clients authenticate with `Authorization: Bearer <api_key>`; Gemini-native clients can use `x-goog-api-key` or the `key=` query parameter.
+
+Model names are discovered from each configured Gemini account at startup and are not fixed by this App. Use `GET /v1/models` to list the models your accounts can actually serve, then use one of those returned names in requests. Names come from Google and change as new models are released, so avoid hardcoding old model names.
 
 ### Multiple Gemini Accounts
 
@@ -132,7 +140,7 @@ services:
       - "TZ=Asia/Ho_Chi_Minh"
       - "CONFIG_SERVER__API_KEY=your-api-key"
       - "CONFIG_GEMINI__CLIENTS__0__ID=main-client"
-      - "CONFIG_GEMINI__CLIENTS__0__COOKIES=__Secure-1PSID=...; __Secure-1PSIDTS=...; SID=...; HSID=...; SSID=...; APISID=...; SAPISID=...; OSID=..."
+      - "CONFIG_GEMINI__CLIENTS__0__COOKIES=__Secure-1PSID=...; __Secure-1PSIDTS=...; SAPISID=...; __Secure-1PAPISID=...; SID=...; HSID=...; SSID=...; APISID=...; OSID=..."
       - "GEMINI_COOKIE_PATH=/app/cache"
 ```
 
@@ -145,7 +153,7 @@ docker run -d --name gemini-fastapi \
   -v ./cache:/app/cache \
   -e "CONFIG_SERVER__API_KEY=your-api-key" \
   -e "CONFIG_GEMINI__CLIENTS__0__ID=main-client" \
-  -e "CONFIG_GEMINI__CLIENTS__0__COOKIES=__Secure-1PSID=...; __Secure-1PSIDTS=...; SID=...; HSID=...; SSID=...; APISID=...; SAPISID=...; OSID=..." \
+  -e "CONFIG_GEMINI__CLIENTS__0__COOKIES=__Secure-1PSID=...; __Secure-1PSIDTS=...; SAPISID=...; __Secure-1PAPISID=...; SID=...; HSID=...; SSID=...; APISID=...; OSID=..." \
   -e "GEMINI_COOKIE_PATH=/app/cache" \
   ghcr.io/luuquangvu/gemini-fastapi:latest
 ```
@@ -166,4 +174,4 @@ docker run -d --name gemini-fastapi \
 
 ## Credits
 
-- Built upon the excellent Gemini-API project from [HanaokaYuzu/Gemini-API](https://github.com/HanaokaYuzu/Gemini-API).
+- Based on the [Gemini-FastAPI](https://github.com/luuquangvu/Gemini-FastAPI) fork of [Nativu5/Gemini-FastAPI](https://github.com/Nativu5/Gemini-FastAPI), powered by the [HanaokaYuzu/Gemini-API](https://github.com/HanaokaYuzu/Gemini-API) project and its [luuquangvu/Gemini-API](https://github.com/luuquangvu/Gemini-API) fork.

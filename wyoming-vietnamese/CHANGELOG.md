@@ -1,7 +1,7 @@
 # Changelog
 
 > [!NOTE]
-> If you find this addon useful, I would greatly appreciate it if you could give this project a ⭐ on [GitHub](https://github.com/luuquangvu/ha-addons) to support it and help others discover it. Thank you very much! ❤️
+> If you find this app useful, I would greatly appreciate it if you could give this project a ⭐ on [GitHub](https://github.com/luuquangvu/ha-addons) to support it and help others discover it. Thank you very much! ❤️
 
 ## 1.0.33 - 2026-12-07
 

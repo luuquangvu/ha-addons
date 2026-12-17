@@ -9,7 +9,7 @@ Integrate advanced AI capabilities into your Home Assistant instance. This repos
 ## Repository Contents
 
 - **Google Gemini for Home Assistant (Gemini FastAPI)**
-  - Integrate **Google Gemini** into your smart home for free. This OpenAI-compatible API bridge uses browser session cookies, eliminating the need for Google Cloud API keys. It enables conversation history, multimodal processing, real-time answers via Google Search, and multiple Gemini accounts for load balancing directly within Home Assistant Assist.
+  - Integrate **Google Gemini** into your smart home for free. This OpenAI-compatible and Gemini-native `v1` API bridge uses browser session cookies, eliminating the need for Google Cloud API keys. It enables conversation history, multimodal processing, real-time answers via Google Search, and multiple Gemini accounts for load balancing directly within Home Assistant Assist.
   - **📖 Detailed Documentation:** [Read the full guide here →](gemini-fastapi/README.md)
 
 - **Vietnamese Voice for Home Assistant (Wyoming Vietnamese)**
@@ -48,7 +48,7 @@ Click the button below to automatically add the repository to your Assistant:
 
 - **Support**: Report issues or contribute via [GitHub Issues](https://github.com/luuquangvu/ha-addons/issues).
 - **Credits**:
-  - **Gemini FastAPI**: Built upon the [HanaokaYuzu/Gemini-API](https://github.com/HanaokaYuzu/Gemini-API) project.
+  - **Gemini FastAPI**: Based on [luuquangvu/Gemini-FastAPI](https://github.com/luuquangvu/Gemini-FastAPI) (a fork of [Nativu5/Gemini-FastAPI](https://github.com/Nativu5/Gemini-FastAPI)) and powered by [HanaokaYuzu/Gemini-API](https://github.com/HanaokaYuzu/Gemini-API) with the [luuquangvu/Gemini-API](https://github.com/luuquangvu/Gemini-API) fork.
   - **Wyoming Vietnamese**: Powered by models and libraries from [nghimestudio/nghitts](https://github.com/nghimestudio/nghitts), [zeroweight-ai/ZeroTTS](https://github.com/zeroweight-ai/ZeroTTS), [hynt](https://huggingface.co/hynt), [g-group-ai-lab](https://huggingface.co/g-group-ai-lab), [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), and the [Wyoming Protocol](https://github.com/OHF-Voice/wyoming).
 
 ## License

@@ -4,7 +4,7 @@
 
 **[🇺🇸 English](README.md) | 🇻🇳 Tiếng Việt**
 
-Tích hợp trực tiếp trí tuệ nhân tạo Gemini của Google vào hệ sinh thái Home Assistant. App này cung cấp một cổng API tương thích với OpenAI, cho phép Home Assistant Assist, các bot hội thoại và kịch bản tự động hóa tận dụng sức mạnh của AI tạo sinh (Generative AI) tiên tiến mà không cần đăng ký Google Cloud API key.
+Tích hợp trực tiếp trí tuệ nhân tạo Gemini của Google vào hệ sinh thái Home Assistant. App này cung cấp cổng API tương thích với OpenAI và Gemini-native `v1`, cho phép Home Assistant Assist, các bot hội thoại và kịch bản tự động hóa tận dụng sức mạnh của AI tạo sinh (Generative AI) tiên tiến mà không cần đăng ký Google Cloud API key.
 
 > [!NOTE]
 > App này sử dụng một bản fork chuyên biệt của [Gemini-FastAPI](https://github.com/luuquangvu/Gemini-FastAPI) được tối ưu hóa để tích hợp mượt mà và cập nhật nhanh chóng cho Home Assistant.
@@ -13,12 +13,12 @@ Tích hợp trực tiếp trí tuệ nhân tạo Gemini của Google vào hệ s
 
 ## Tính năng Kỹ thuật
 
-- **API Tương thích OpenAI**: Tích hợp dễ dàng với bất kỳ thành phần nào của Home Assistant hoặc ứng dụng bên thứ ba hỗ trợ tiêu chuẩn API OpenAI.
-- **Hỗ trợ Mô hình**: Truy cập các mô hình Gemini Pro, Gemini Flash Thinking và Gemini Flash.
+- **API Tương thích OpenAI và Gemini-Native**: Tích hợp dễ dàng với mọi thành phần Home Assistant hoặc ứng dụng bên thứ ba hỗ trợ tiêu chuẩn API OpenAI, đồng thời cung cấp các endpoint Gemini `v1` ổn định mà Google Gen AI SDK sử dụng.
+- **Tự động khám phá Mô hình**: Mô hình được khám phá từ từng tài khoản Gemini khi khởi động và tên do Google quyết định. Gọi `GET /v1/models` để xem các mô hình tài khoản của bạn có thể phục vụ; tránh hardcode tên mô hình vì chúng thay đổi khi Google ra mắt mô hình mới.
 - **Xác thực qua Cookie**: Truy cập Gemini thông qua session cookie trình duyệt, loại bỏ các bước cấu hình phức tạp trên Google Cloud Project.
 - **Ngữ cảnh Hội thoại**: Hỗ trợ hội thoại đa lượt với khả năng ghi nhớ, giúp việc điều khiển nhà thông minh trở nên tự nhiên hơn.
 - **Tìm kiếm Google (Grounding)**: Tận dụng thông tin thời gian thực từ web để cung cấp câu trả lời chính xác.
-- **Xử lý Đa phương thức**: Hỗ trợ trực tiếp việc xử lý văn bản, hình ảnh và tệp tin đính kèm trong các kịch bản tự động hóa.
+- **Xử lý Đa phương thức**: Hỗ trợ trực tiếp việc xử lý văn bản, hình ảnh, âm thanh và tệp tin đính kèm trong các kịch bản tự động hóa; hình ảnh, video và âm thanh được tạo sẽ được lưu và trả về dưới dạng liên kết.
 - **Hỗ trợ nhiều tài khoản**: Thêm nhiều tài khoản Gemini để phân tán yêu cầu và giảm giới hạn tần suất.
 - **Tối ưu cho Home Assistant**: Thiết kế để vận hành nội bộ với cấu hình đơn giản ngay trong tab **Cấu hình** của App.
 
@@ -45,8 +45,8 @@ Tích hợp trực tiếp trí tuệ nhân tạo Gemini của Google vào hệ s
 2. Đăng nhập vào [https://gemini.google.com](https://gemini.google.com) bằng tài khoản Google phụ.
 3. Mở **Công cụ nhà phát triển** (F12 hoặc Chuột phải > Kiểm tra).
 4. Mở tab **Network** và tải lại trang.
-5. Chọn một request tới `gemini.google.com`, rồi trong **Request Headers** sao chép giá trị của `Cookie`.
-   - Giá trị phải có `__Secure-1PSID`; phần còn lại của bộ cookie đã đăng nhập (`__Secure-1PSIDTS`, `SID`, `HSID`, `SSID`, `APISID`, `SAPISID`, `OSID`, ...) là thứ Google hiện yêu cầu.
+5. Chọn một request tới `gemini.google.com`, rồi trong **Request Headers** sao chép toàn bộ giá trị raw của `Cookie` (`name=value; name2=value2; ...`).
+   - Giá trị phải có `__Secure-1PSID`; transport `processSession` trực tiếp cũng cần `__Secure-1PSIDTS`, `SAPISID` / `__Secure-1PAPISID` và phần còn lại của bộ cookie đã đăng nhập (`SID`, `HSID`, `SSID`, `APISID`, `OSID`, ...) để ký request và cho BotGuard.
 6. **Đóng cửa sổ ẩn danh ngay lập tức** sau khi sao chép để tránh xung đột phiên đăng nhập.
 
 ### Bước 3: Cấu hình App
@@ -61,6 +61,8 @@ Tích hợp trực tiếp trí tuệ nhân tạo Gemini của Google vào hệ s
 
 > [!NOTE]
 > Header Cookie không có `__Secure-1PSID` sẽ bị từ chối với lỗi rõ ràng. Nếu không cấu hình tài khoản nào, App sẽ chạy ở **chế độ khách**: có thể trả lời câu hỏi văn bản nhưng không có lịch sử hội thoại, không tải tệp lên và không chọn được mô hình.
+
+<!-- MD028/no-blanks-blockquote: Blank line inside blockquote -->
 
 > [!IMPORTANT]
 > Cấu hình chỉ được quản lý trong tab **Cấu hình**. App sử dụng tệp `config/config.yaml` mặc định của upstream đi kèm trong image và không còn tạo, sao chép hay gộp tệp cấu hình trong `/homeassistant/gemini-fastapi/config`. Chỉ các tùy chọn bên dưới là có thể thay đổi; các cài đặt khác của upstream dùng giá trị mặc định. Ở lần khởi động đầu tiên sau khi cập nhật, App sẽ xóa thư mục cấu hình cũ `/homeassistant/gemini-fastapi/config` và chuyển dữ liệu hội thoại cũ `/homeassistant/gemini-fastapi/data` vào vùng lưu trữ `/data` riêng. Nếu chưa có tài khoản, App sẽ khởi động ở chế độ khách: hãy nhập cookie và API key trong tab **Cấu hình** rồi khởi động lại. `/homeassistant` vẫn được gắn cho lần di chuyển này và sẽ được bỏ ở một bản phát hành sau. Nếu thư mục không khả dụng, App vẫn khởi động và thử lại ở lần sau.
@@ -85,6 +87,12 @@ Tích hợp trực tiếp trí tuệ nhân tạo Gemini của Google vào hệ s
 | `id`      | Tùy chọn. Để trống để tạo ID ổn định từ `__Secure-1PSID` trong header. Đặt rõ nếu muốn tên dễ đọc hoặc cần ghim tài khoản.                      |
 | `cookies` | **Bắt buộc để đăng nhập.** Header `Cookie` của request đã đăng nhập tới `gemini.google.com`; phải có `__Secure-1PSID`. Để trống nếu muốn khách. |
 | `proxy`   | Proxy tùy chọn cho tài khoản này, ví dụ `socks5://127.0.0.1:1080`. Để trống để kết nối trực tiếp.                                               |
+
+### Bề mặt API và Tên Mô hình
+
+App cung cấp cả các endpoint tương thích OpenAI cho Home Assistant và các endpoint Gemini-native `v1` ổn định mà Google Gen AI SDK sử dụng. Client OpenAI xác thực bằng `Authorization: Bearer <api_key>`; client Gemini-native có thể dùng `x-goog-api-key` hoặc query parameter `key=`.
+
+Tên mô hình được khám phá từ từng tài khoản Gemini đã cấu hình khi khởi động và không cố định trong App này. Dùng `GET /v1/models` để liệt kê các mô hình tài khoản của bạn thực sự phục vụ được, rồi dùng một trong các tên đó trong request. Tên mô hình do Google quyết định và thay đổi khi có mô hình mới, nên tránh hardcode các tên mô hình cũ.
 
 ### Nhiều tài khoản Gemini
 
@@ -132,7 +140,7 @@ services:
       - "TZ=Asia/Ho_Chi_Minh"
       - "CONFIG_SERVER__API_KEY=your-api-key"
       - "CONFIG_GEMINI__CLIENTS__0__ID=main-client"
-      - "CONFIG_GEMINI__CLIENTS__0__COOKIES=__Secure-1PSID=...; __Secure-1PSIDTS=...; SID=...; HSID=...; SSID=...; APISID=...; SAPISID=...; OSID=..."
+      - "CONFIG_GEMINI__CLIENTS__0__COOKIES=__Secure-1PSID=...; __Secure-1PSIDTS=...; SAPISID=...; __Secure-1PAPISID=...; SID=...; HSID=...; SSID=...; APISID=...; OSID=..."
       - "GEMINI_COOKIE_PATH=/app/cache"
 ```
 
@@ -145,7 +153,7 @@ docker run -d --name gemini-fastapi \
   -v ./cache:/app/cache \
   -e "CONFIG_SERVER__API_KEY=your-api-key" \
   -e "CONFIG_GEMINI__CLIENTS__0__ID=main-client" \
-  -e "CONFIG_GEMINI__CLIENTS__0__COOKIES=__Secure-1PSID=...; __Secure-1PSIDTS=...; SID=...; HSID=...; SSID=...; APISID=...; SAPISID=...; OSID=..." \
+  -e "CONFIG_GEMINI__CLIENTS__0__COOKIES=__Secure-1PSID=...; __Secure-1PSIDTS=...; SAPISID=...; __Secure-1PAPISID=...; SID=...; HSID=...; SSID=...; APISID=...; OSID=..." \
   -e "GEMINI_COOKIE_PATH=/app/cache" \
   ghcr.io/luuquangvu/gemini-fastapi:latest
 ```
@@ -166,4 +174,4 @@ docker run -d --name gemini-fastapi \
 
 ## Lời cảm ơn
 
-- Xây dựng dựa trên dự án xuất sắc Gemini-API từ [HanaokaYuzu/Gemini-API](https://github.com/HanaokaYuzu/Gemini-API).
+- Dựa trên bản fork [Gemini-FastAPI](https://github.com/luuquangvu/Gemini-FastAPI) của [Nativu5/Gemini-FastAPI](https://github.com/Nativu5/Gemini-FastAPI), sử dụng dự án [HanaokaYuzu/Gemini-API](https://github.com/HanaokaYuzu/Gemini-API) cùng bản fork [luuquangvu/Gemini-API](https://github.com/luuquangvu/Gemini-API).
