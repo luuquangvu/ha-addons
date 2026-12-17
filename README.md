@@ -9,7 +9,7 @@ Integrate advanced AI capabilities into your Home Assistant instance. This repos
 ## Repository Contents
 
 - **Google Gemini for Home Assistant (Gemini FastAPI)**
-  - Integrate **Google Gemini** into your smart home for free. This OpenAI-compatible and Gemini-native `v1` API bridge uses browser session cookies, eliminating the need for Google Cloud API keys. It enables conversation history, multimodal processing, real-time answers via Google Search, and multiple Gemini accounts for load balancing directly within Home Assistant Assist.
+  - Integrate **Google Gemini** into your smart home for free. This OpenAI-compatible and Gemini-native v1 API bridge uses browser session cookies, eliminating the need for Google Cloud API keys. It enables conversation history, multimodal processing, real-time answers via Google Search, and multiple Gemini accounts for load balancing directly within Home Assistant Assist.
   - **📖 Detailed Documentation:** [Read the full guide here →](gemini-fastapi/README.md)
 
 - **Vietnamese Voice for Home Assistant (Wyoming Vietnamese)**
@@ -17,6 +17,9 @@ Integrate advanced AI capabilities into your Home Assistant instance. This repos
   - **📖 Detailed Documentation:** [Read the full guide here →](wyoming-vietnamese/README.md)
 
 ## Installation Guide
+
+> [!WARNING]
+> **For Gemini FastAPI: use Firefox to extract cookies.** Recent Chromium-based browsers (Chrome, Edge, Brave, ...) use "Device Bound Session Credentials", which improves security but causes cookies to remain valid for only a few hours and prevents them from being renewed. Extract the `Cookie` header with Firefox for stable, longer-lived sessions.
 
 Add this repository to your Home Assistant instance using one of the following methods:
 

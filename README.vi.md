@@ -9,7 +9,7 @@ Tích hợp các công nghệ trí tuệ nhân tạo tiên tiến vào hệ sinh
 ## Nội dung Kho lưu trữ
 
 - **Google Gemini cho Home Assistant (Gemini FastAPI)**
-  - Tích hợp **Google Gemini** vào nhà thông minh hoàn toàn miễn phí. Đây là một cổng API tương thích với OpenAI và Gemini-native `v1` sử dụng session cookie trình duyệt, giúp loại bỏ nhu cầu sử dụng Google Cloud API key. Ứng dụng hỗ trợ ghi nhớ lịch sử hội thoại, xử lý đa phương thức, cung cấp câu trả lời thời gian thực với Google Search và hỗ trợ nhiều tài khoản Gemini để cân bằng tải ngay trong Home Assistant Assist.
+  - Tích hợp **Google Gemini** vào nhà thông minh hoàn toàn miễn phí. Đây là một cổng API tương thích với OpenAI và Gemini-native v1 sử dụng session cookie trình duyệt, giúp loại bỏ nhu cầu sử dụng Google Cloud API key. Ứng dụng hỗ trợ ghi nhớ lịch sử hội thoại, xử lý đa phương thức, cung cấp câu trả lời thời gian thực với Google Search và hỗ trợ nhiều tài khoản Gemini để cân bằng tải ngay trong Home Assistant Assist.
   - **📖 Hướng dẫn Chi tiết:** [Xem hướng dẫn đầy đủ tại đây →](gemini-fastapi/README.vi.md)
 
 - **Giọng nói tiếng Việt cho Home Assistant (Wyoming Vietnamese)**
@@ -17,6 +17,9 @@ Tích hợp các công nghệ trí tuệ nhân tạo tiên tiến vào hệ sinh
   - **📖 Hướng dẫn Chi tiết:** [Xem hướng dẫn đầy đủ tại đây →](wyoming-vietnamese/README.vi.md)
 
 ## Hướng dẫn Cài đặt
+
+> [!WARNING]
+> **Với Gemini FastAPI: hãy dùng Firefox để lấy cookie.** Các phiên bản gần đây của trình duyệt dựa trên Chromium (Chrome, Edge, Brave, ...) sử dụng "Device Bound Session Credentials", giúp tăng cường bảo mật nhưng khiến cookie chỉ có hiệu lực trong vài giờ và không thể gia hạn. Hãy lấy header `Cookie` bằng Firefox để có phiên đăng nhập ổn định và dùng lâu hơn.
 
 Bạn có thể thêm kho lưu trữ này vào Home Assistant bằng một trong các phương pháp sau:
 
