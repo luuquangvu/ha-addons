@@ -84,7 +84,7 @@ Tích hợp trực tiếp trí tuệ nhân tạo Gemini của Google vào hệ s
 | Tùy chọn    | Mặc định            | Mô tả                                                                                                                                     |
 | ----------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `api_key`   | trống               | Token tùy chọn mà ứng dụng dùng API phải gửi kèm. Để trống nếu không muốn xác thực.                                                       |
-| `log_level` | `debug`             | Mức ghi log của App: `debug`, `info`, `warning`, `error` hoặc `critical`.                                                                 |
+| `log_level` | `debug`             | Mức ghi log của App: `debug`, `info`, `warning`, hoặc `error`.                                                                            |
 | `clients`   | một tài khoản trống | Danh sách tài khoản Gemini. Mỗi mục cần header Cookie và có thể có ID client, proxy. Nếu không có tài khoản nào, App chạy ở chế độ khách. |
 
 #### Các trường của tài khoản Gemini

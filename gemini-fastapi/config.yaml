@@ -30,12 +30,12 @@ options:
     - id: ""
       cookies: ""
       proxy: ""
-  log_level: debug
+  log_level: info
 schema:
   api_key: password
   clients:
     - id: str?
       cookies: password?
       proxy: str?
-  log_level: list(debug|info|warning|error|critical)
+  log_level: list(debug|info|warning|error)
 webui: http://[HOST]:[PORT:8000]/docs

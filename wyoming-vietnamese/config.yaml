@@ -26,4 +26,4 @@ schema:
   stt_engine: list(zipformer|gipformer)
   tts_engine: list(nghitts|zerotts)
   tts_voice: str
-  log_level: list(debug|info|warning|error|critical)
+  log_level: list(debug|info|warning|error)
