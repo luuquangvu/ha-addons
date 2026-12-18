@@ -84,7 +84,7 @@ Integrate Google's state-of-the-art Gemini AI directly into your Home Assistant 
 | Option      | Default           | Description                                                                                                                                         |
 | ----------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `api_key`   | empty             | Optional token that API clients must send. Leave empty to disable authentication.                                                                   |
-| `log_level` | `debug`           | App logging level: `debug`, `info`, `warning`, or `error`.                                                                                          |
+| `log_level` | `info`            | App logging level: `debug`, `info`, `warning`, or `error`.                                                                                          |
 | `clients`   | one empty account | List of Gemini accounts. Each entry needs a Cookie header and can set an optional client ID and proxy. With no account, the App runs in guest mode. |
 
 #### Gemini Account Fields
