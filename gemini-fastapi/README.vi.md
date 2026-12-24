@@ -81,19 +81,20 @@ Tích hợp trực tiếp trí tuệ nhân tạo Gemini của Google vào hệ s
 
 ### Các tùy chọn cấu hình
 
-| Tùy chọn    | Mặc định            | Mô tả                                                                                                                                     |
-| ----------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `api_key`   | trống               | Token tùy chọn mà ứng dụng dùng API phải gửi kèm. Để trống nếu không muốn xác thực.                                                       |
-| `log_level` | `info`              | Mức ghi log của App: `debug`, `info`, `warning`, hoặc `error`.                                                                            |
-| `clients`   | một tài khoản trống | Danh sách tài khoản Gemini. Mỗi mục cần header Cookie và có thể có ID client, proxy. Nếu không có tài khoản nào, App chạy ở chế độ khách. |
+| Tùy chọn    | Mặc định            | Mô tả                                                                                                                                                                |
+| ----------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api_key`   | trống               | Token tùy chọn mà ứng dụng dùng API phải gửi kèm. Để trống nếu không muốn xác thực.                                                                                  |
+| `log_level` | `info`              | Mức ghi log của App: `debug`, `info`, `warning`, hoặc `error`.                                                                                                       |
+| `clients`   | một tài khoản trống | Danh sách tài khoản Gemini. Mỗi mục cần header Cookie và có thể có ID client, proxy và chỉ số tài khoản Google. Nếu không có tài khoản nào, App chạy ở chế độ khách. |
 
 #### Các trường của tài khoản Gemini
 
-| Trường    | Mô tả                                                                                                                                                                                                                                                                  |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`      | Tùy chọn. Để trống để tạo ID ổn định từ `__Secure-1PSID` trong header. Đặt rõ nếu muốn tên dễ đọc hoặc cần ghim tài khoản.                                                                                                                                             |
-| `cookies` | **Bắt buộc để đăng nhập.** Toàn bộ giá trị raw của header `Cookie` từ request đã đăng nhập tới `gemini.google.com`; phải có `__Secure-1PSID`, `__Secure-1PSIDTS`, `SAPISID` / `__Secure-1PAPISID` và phần còn lại của bộ cookie đã đăng nhập. Để trống nếu muốn khách. |
-| `proxy`   | Proxy tùy chọn cho tài khoản này, ví dụ `socks5://127.0.0.1:1080`. Để trống để kết nối trực tiếp.                                                                                                                                                                      |
+| Trường     | Mô tả                                                                                                                                                                                                                                                                  |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`       | Tùy chọn. Để trống để tạo ID ổn định từ `__Secure-1PSID` trong header. Đặt rõ nếu muốn tên dễ đọc hoặc cần ghim tài khoản.                                                                                                                                             |
+| `cookies`  | **Bắt buộc để đăng nhập.** Toàn bộ giá trị raw của header `Cookie` từ request đã đăng nhập tới `gemini.google.com`; phải có `__Secure-1PSID`, `__Secure-1PSIDTS`, `SAPISID` / `__Secure-1PAPISID` và phần còn lại của bộ cookie đã đăng nhập. Để trống nếu muốn khách. |
+| `proxy`    | Proxy tùy chọn cho tài khoản này, ví dụ `socks5://127.0.0.1:1080`. Để trống để kết nối trực tiếp.                                                                                                                                                                      |
+| `authuser` | Tùy chọn. Chỉ số tài khoản Google (`0`, `1`, `2`, ...) khi phiên đăng nhập có nhiều tài khoản Google. Để trống để thư viện upstream dùng mặc định (tài khoản đầu tiên, `0`). Chỉ chấp nhận số nguyên không âm.                                                         |
 
 ### Bề mặt API và Tên Mô hình
 

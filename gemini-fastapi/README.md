@@ -81,19 +81,20 @@ Integrate Google's state-of-the-art Gemini AI directly into your Home Assistant 
 
 ### Configuration Options
 
-| Option      | Default           | Description                                                                                                                                         |
-| ----------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `api_key`   | empty             | Optional token that API clients must send. Leave empty to disable authentication.                                                                   |
-| `log_level` | `info`            | App logging level: `debug`, `info`, `warning`, or `error`.                                                                                          |
-| `clients`   | one empty account | List of Gemini accounts. Each entry needs a Cookie header and can set an optional client ID and proxy. With no account, the App runs in guest mode. |
+| Option      | Default           | Description                                                                                                                                                                |
+| ----------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api_key`   | empty             | Optional token that API clients must send. Leave empty to disable authentication.                                                                                          |
+| `log_level` | `info`            | App logging level: `debug`, `info`, `warning`, or `error`.                                                                                                                 |
+| `clients`   | one empty account | List of Gemini accounts. Each entry needs a Cookie header and can set an optional client ID, proxy, and Google account index. With no account, the App runs in guest mode. |
 
 #### Gemini Account Fields
 
-| Field     | Description                                                                                                                                                                                                                                                     |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`      | Optional. Leave empty to derive a stable ID from `__Secure-1PSID` inside the header. Set an explicit ID if you want a readable name or need to pin an account.                                                                                                  |
-| `cookies` | **Required to sign in.** The entire raw `Cookie` header from a signed-in `gemini.google.com` session; it must include `__Secure-1PSID`, `__Secure-1PSIDTS`, `SAPISID` / `__Secure-1PAPISID`, and the rest of the signed-in cookie set. Leave empty for a guest. |
-| `proxy`   | Optional proxy for this account, for example `socks5://127.0.0.1:1080`. Leave empty for a direct connection.                                                                                                                                                    |
+| Field      | Description                                                                                                                                                                                                                                                     |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`       | Optional. Leave empty to derive a stable ID from `__Secure-1PSID` inside the header. Set an explicit ID if you want a readable name or need to pin an account.                                                                                                  |
+| `cookies`  | **Required to sign in.** The entire raw `Cookie` header from a signed-in `gemini.google.com` session; it must include `__Secure-1PSID`, `__Secure-1PSIDTS`, `SAPISID` / `__Secure-1PAPISID`, and the rest of the signed-in cookie set. Leave empty for a guest. |
+| `proxy`    | Optional proxy for this account, for example `socks5://127.0.0.1:1080`. Leave empty for a direct connection.                                                                                                                                                    |
+| `authuser` | Optional Google account index (`0`, `1`, `2`, ...) when the signed-in browser session has multiple Google accounts. Leave empty to let the upstream library use its default (the first account, `0`). Only non-negative integers are allowed.                   |
 
 ### API Surfaces and Model Names
 

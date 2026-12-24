@@ -15,6 +15,9 @@ configuration:
       proxy:
         name: Proxy URL
         description: "Optional proxy for this account, for example socks5://127.0.0.1:1080. Leave empty for a direct connection."
+      authuser:
+        name: Google account index
+        description: "Optional. Choose which signed-in Google account to use when the browser session has multiple accounts: 0 for the first account, 1 for the second, and so on. Leave empty to use the default (the first account, 0). Only non-negative integers are allowed."
   log_level:
     name: Log level
     description: "Logging level for the add-on. Set to debug for detailed troubleshooting logs."

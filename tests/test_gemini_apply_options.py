@@ -14,6 +14,7 @@ from collections.abc import Callable
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[1] / "gemini-fastapi" / "scripts" / "apply_options.py"
@@ -54,12 +55,14 @@ def client(
     client_id: str = "",
     cookies: str = PSID_HEADER,
     proxy: str = "",
-) -> dict[str, str]:
+    authuser: Any = "",
+) -> dict[str, Any]:
     """Return one add-on client option mapping."""
     return {
         "id": client_id,
         "cookies": cookies,
         "proxy": proxy,
+        "authuser": authuser,
     }
 
 
@@ -263,7 +266,7 @@ class ApplyClientsTests(unittest.TestCase):
         assert before["CONFIG_GEMINI__CLIENTS__1__ID"] == after["CONFIG_GEMINI__CLIENTS__0__ID"]
 
     def test_blank_optional_fields_are_emitted_as_empty_values(self) -> None:
-        """Blank fields override the placeholder client shipped upstream."""
+        """Blank proxy overrides the placeholder client while blank authuser is omitted."""
         env: dict[str, str] = {}
         with redirect_stdout(io.StringIO()):
             ap.apply_clients(env, [client(proxy="")])
@@ -271,6 +274,58 @@ class ApplyClientsTests(unittest.TestCase):
         assert env["CONFIG_GEMINI__CLIENTS__0__COOKIES"] == PSID_HEADER
         assert env["CONFIG_GEMINI__CLIENTS__0__PROXY"] == ""
         assert "CONFIG_GEMINI__CLIENTS__0__IMPERSONATE" not in env
+        assert "CONFIG_GEMINI__CLIENTS__0__AUTHUSER" not in env
+
+    def test_blank_authuser_is_omitted(self) -> None:
+        """Blank authuser leaves upstream to use its own default account index."""
+        for authuser in ("", "   ", None):
+            with self.subTest(authuser=authuser):
+                env: dict[str, str] = {}
+                with redirect_stdout(io.StringIO()):
+                    ap.apply_clients(env, [client(authuser=authuser)])
+
+                assert "CONFIG_GEMINI__CLIENTS__0__AUTHUSER" not in env
+
+    def test_explicit_authuser_is_forwarded(self) -> None:
+        """Explicit non-negative account indices map to the upstream variable."""
+        env: dict[str, str] = {}
+        with redirect_stdout(io.StringIO()):
+            ap.apply_clients(
+                env,
+                [
+                    client(authuser=0),
+                    {**client(cookies=PSID2_HEADER), "authuser": " 2 "},
+                ],
+            )
+
+        assert env["CONFIG_GEMINI__CLIENTS__0__AUTHUSER"] == "0"
+        assert env["CONFIG_GEMINI__CLIENTS__1__AUTHUSER"] == "2"
+
+    def test_invalid_authuser_is_rejected(self) -> None:
+        """Negative, fractional, textual, and boolean authuser values are rejected."""
+        for authuser in (-1, "-1", 1.5, "1.5", "abc", "+1", True, False):
+            with self.subTest(authuser=authuser):
+                error = assert_raises(
+                    ValueError,
+                    lambda value=authuser: ap.apply_clients({}, [client(authuser=value)]),
+                )
+
+                assert "clients[0].authuser must be a non-negative integer" in str(error)
+
+    def test_invalid_authuser_reports_the_option_position(self) -> None:
+        """Validation reports the original position even after skipped guest entries."""
+        error = assert_raises(
+            ValueError,
+            lambda: ap.apply_clients(
+                {},
+                [
+                    client(cookies=""),
+                    client(cookies=PSID2_HEADER, authuser="-1"),
+                ],
+            ),
+        )
+
+        assert "clients[1].authuser must be a non-negative integer" in str(error)
 
     def test_proxy_credentials_are_masked_in_the_log(self) -> None:
         """Proxy user information is not written to the startup log."""
@@ -510,6 +565,17 @@ class BuildEnvironmentTests(unittest.TestCase):
         assert env["CONFIG_GEMINI__CLIENTS__0__COOKIES"] == PSID_HEADER
         assert env["CONFIG_GEMINI__CLIENTS__1__COOKIES"] == PSID2_HEADER
 
+    def test_client_authuser_is_applied_from_options(self) -> None:
+        """The optional authuser option maps to the upstream client variable."""
+        options = {"clients": [client(authuser=1)]}
+        with (
+            mock.patch.dict(os.environ, {}, clear=True),
+            redirect_stdout(io.StringIO()),
+        ):
+            env = ap.build_environment(options)
+
+        assert env["CONFIG_GEMINI__CLIENTS__0__AUTHUSER"] == "1"
+
     def test_guest_mode_uses_a_fresh_cookie_cache(self) -> None:
         """Guest mode cannot reuse cookies cached for a removed account."""
         with (
@@ -682,6 +748,24 @@ class MainTests(unittest.TestCase):
         assert result == 1
         assert "[ERROR] Invalid add-on option" in stderr.getvalue()
         assert "clients[0].cookies must include __Secure-1PSID" in stderr.getvalue()
+        execve.assert_not_called()
+
+    def test_invalid_authuser_is_reported(self) -> None:
+        """An invalid account index fails with a clear error."""
+        options = {"clients": [client(authuser="-1")]}
+        stderr = io.StringIO()
+        with (
+            mock.patch.object(ap, "load_options", return_value=options),
+            mock.patch.object(ap.os, "execve") as execve,
+            mock.patch.dict(os.environ, {}, clear=True),
+            redirect_stdout(io.StringIO()),
+            redirect_stderr(stderr),
+        ):
+            result = ap.main()
+
+        assert result == 1
+        assert "[ERROR] Invalid add-on option" in stderr.getvalue()
+        assert "clients[0].authuser must be a non-negative integer" in stderr.getvalue()
         execve.assert_not_called()
 
     def test_options_file_is_read_and_applied(self) -> None:

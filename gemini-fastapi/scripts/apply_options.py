@@ -24,6 +24,7 @@ CLIENT_FIELDS: dict[str, str] = {
     "id": "ID",
     "cookies": "COOKIES",
     "proxy": "PROXY",
+    "authuser": "AUTHUSER",
 }
 SECRET_FIELDS = frozenset({"api_key", "cookies"})
 COOKIE_PSID = "__Secure-1PSID"
@@ -121,6 +122,22 @@ def validate_client_cookies(client: dict[str, Any], position: int) -> bool:
     return True
 
 
+def format_authuser(value: Any, position: int | None = None) -> str | None:
+    """Validate an optional Google account index and render it for upstream.
+
+    A blank value leaves the option unset so upstream uses its own default
+    (the first account, 0). Otherwise only a non-negative base-10 integer is
+    accepted.
+    """
+    text = format_value(value)
+    if text is None:
+        return None
+    if not text.isascii() or not text.isdigit():
+        location = f"clients[{position}].authuser" if position is not None else "authuser"
+        raise ValueError(f"{location} must be a non-negative integer")
+    return text
+
+
 def display_client_value(field: str, value: str) -> str:
     """Return a log-safe rendering of one client field value."""
     if field in SECRET_FIELDS:
@@ -133,10 +150,19 @@ def add_client_environment(
     index: int,
     client_id: str,
     client: dict[str, Any],
+    position: int | None = None,
 ) -> None:
     """Write one indexed client block, overriding the upstream placeholder client."""
     for field, suffix in CLIENT_FIELDS.items():
-        field_value = client_id if field == "id" else format_value(client.get(field)) or ""
+        if field == "id":
+            field_value = client_id
+        elif field == "authuser":
+            authuser = format_authuser(client.get(field), position)
+            if authuser is None:
+                continue
+            field_value = authuser
+        else:
+            field_value = format_value(client.get(field)) or ""
 
         env_name = f"{CLIENT_ENV_PREFIX}{index}__{suffix}"
         env[env_name] = field_value
@@ -170,7 +196,7 @@ def apply_clients(env: dict[str, str], clients: Any) -> int:
             raise ValueError(f"Duplicate Gemini client ID: {client_id}")
         used_ids.add(client_id)
 
-        add_client_environment(env, env_index, client_id, client)
+        add_client_environment(env, env_index, client_id, client, position)
         env_index += 1
 
     if env_index == 0:

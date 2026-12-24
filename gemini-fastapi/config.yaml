@@ -37,5 +37,6 @@ schema:
     - id: str?
       cookies: password?
       proxy: str?
+      authuser: int(0,)?
   log_level: list(debug|info|warning|error)
 webui: http://[HOST]:[PORT:8000]/docs

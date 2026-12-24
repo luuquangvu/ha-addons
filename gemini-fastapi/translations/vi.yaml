@@ -15,6 +15,9 @@ configuration:
       proxy:
         name: URL proxy
         description: "Proxy tùy chọn cho tài khoản này, ví dụ socks5://127.0.0.1:1080. Để trống để kết nối trực tiếp."
+      authuser:
+        name: Chỉ số tài khoản Google
+        description: "Tùy chọn. Chọn tài khoản Google đã đăng nhập khi phiên trình duyệt có nhiều tài khoản: 0 cho tài khoản đầu tiên, 1 cho tài khoản thứ hai, v.v. Để trống để dùng mặc định (tài khoản đầu tiên, 0). Chỉ chấp nhận số nguyên không âm."
   log_level:
     name: Mức độ ghi nhật ký
     description: "Mức độ ghi nhật ký hoạt động. Đặt debug khi cần theo dõi chi tiết để chẩn đoán lỗi."
