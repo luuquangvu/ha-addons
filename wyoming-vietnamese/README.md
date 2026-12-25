@@ -67,7 +67,7 @@ Let Home Assistant Assist listen and answer in natural Vietnamese, entirely insi
 2. Watch the **Log** tab until the service reports that it is ready.
 
 > [!IMPORTANT]
-> Changing an option requires **restarting** the App. Options are applied at process start. After changing `tts_engine`, the **Wyoming Protocol** integration in Home Assistant must also be **reloaded** (**Settings > Devices & Services > Wyoming Protocol > ⋮ > Reload**) to take effect and update the voice catalog.
+> **Restart** the app after changing any option. If you changed `tts_engine` or `tts_voice`, update the voice list in Home Assistant: go to **Settings → Devices & Services → Wyoming Protocol**, open the **⋮** menu for the Wyoming Vietnamese entry, and select **Reload**.
 
 ### Step 3: Home Assistant Integration
 
@@ -87,7 +87,7 @@ Leave it **off** until the first start has finished downloading. The port is ope
 ## Configuration Options
 
 > [!NOTE]
-> After changing `tts_engine`, restart the App and **reload** the **Wyoming Protocol** integration in Home Assistant (**Settings > Devices & Services > Wyoming Protocol > ⋮ > Reload**) so Home Assistant updates the voice catalog and applies the new engine.
+> After changing `tts_engine` or `tts_voice`, restart the app. Once it is ready, go to **Settings → Devices & Services → Wyoming Protocol**, open the **⋮** menu for the Wyoming Vietnamese entry, and select **Reload** to update the voice list.
 >
 > For low-end devices (e.g., Raspberry Pi or hardware with limited resources), choose `nghitts` with only **1 voice** in `tts_voice` (e.g., `ngoc-huyen-moi`) to reduce CPU/RAM usage and ensure the smoothest performance.
 
@@ -97,6 +97,19 @@ Leave it **off** until the first start has finished downloading. The port is ope
 | `tts_engine` | `nghitts`                                                                   | TTS engine to use: `nghitts` (NghiTTS via sherpa-onnx) or `zerotts` (ZeroTTS via GGML).                                        |
 | `tts_voice`  | `ngoc-huyen-moi, duy-onyx-moi, thanh-phuong-viettel, ngoc-ngan, mai-phuong` | One or more voice IDs separated by commas and/or spaces for the selected engine. The first one is the default voice in Assist. |
 | `log_level`  | `info`                                                                      | Use `debug` for detailed logs while troubleshooting.                                                                           |
+
+### Create a local voice with ZeroTTS
+
+> [!IMPORTANT]
+> **Media write access:** Home Assistant grants write access to all of `/media`. The app uses this permission only at startup to create the voice sample folder `/media/wyoming-vietnamese` if it is missing. The app does not edit, move, or delete files in Media. ZeroTTS saves generated voice data in the app's own `/data/models/zerotts-voices` directory.
+
+1. Start the app once to create the folder. Record **3–30 seconds** of clear speech without background music. Only use your own voice or a speaker who has given permission.
+2. Name the file using lowercase letters without accents and hyphens between words, for example `uyen-nhi.m4a`. As a Home Assistant administrator, open **Media → My media → wyoming-vietnamese → Manage → Add media** and select the file. ZeroTTS accepts WAV, M4A, MP3, FLAC, and OGG up to 32 MiB. Keep uploads under 10 MiB for compatibility with older Home Assistant versions.
+3. In the app configuration, select `tts_engine: zerotts` and replace the `tts_voice` list with `uyen-nhi, maichi`. With this naming convention, drop the extension to get the default voice ID `uyen-nhi`. ZeroTTS also accepts accented filenames such as `Uyên Nhi.m4a` and converts them to the same ID. Upload only one of these files and avoid IDs used by presets.
+4. Save and restart the app. ZeroTTS downloads about 185 MB of additional models the first time it creates a voice and processes the recording locally.
+5. Once the app is ready, go to **Settings → Devices & Services → Wyoming Protocol**. Open the **⋮** menu for the Wyoming Vietnamese entry and select **Reload** to update the voice list. Then select the new voice in Assist.
+
+After the voice is created, you can delete the recording from Media. The generated voice data remains in the app. To stop using the voice, remove its ID from `tts_voice`, keep at least one valid voice, and repeat steps 4 and 5.
 
 ### Available Voices
 
@@ -223,7 +236,7 @@ docker compose up --build -d
 
 ### 3. Changed `tts_voice` but Home Assistant does not show new voices
 
-- Configuration options only take effect when the App restarts. After saving and restarting the App, navigate in Home Assistant to **Settings > Devices & Services > Wyoming Protocol > ⋮ > Reload** to sync the updated voice catalog.
+- After saving the configuration and restarting the app, go to **Settings → Devices & Services → Wyoming Protocol**. Open the **⋮** menu for the Wyoming Vietnamese entry and select **Reload** to update the voice list.
 
 ### 4. Audio stuttering or high latency on Raspberry Pi
 

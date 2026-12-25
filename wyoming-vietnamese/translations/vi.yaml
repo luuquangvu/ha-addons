@@ -7,7 +7,7 @@ configuration:
     description: "Engine phát giọng đọc (TTS): nghitts (NghiTTS qua sherpa-onnx) hoặc zerotts (ZeroTTS qua GGML)."
   tts_voice:
     name: Giọng đọc TTS
-    description: "Một hoặc nhiều mã giọng của engine đã chọn, phân tách bằng dấu phẩy hoặc khoảng trắng. Mã đầu tiên là giọng mặc định trong Assist."
+    description: "Nhập các mã giọng cách nhau bằng dấu phẩy hoặc khoảng trắng. Giọng đầu tiên là mặc định trong Assist. Với ZeroTTS, tải bản ghi vào Media → My media → wyoming-vietnamese rồi nhập mã theo tên tệp (uyen-nhi.m4a → uyen-nhi)."
   log_level:
     name: Mức độ ghi nhật ký
     description: "Mức độ ghi nhật ký hoạt động. Đặt debug khi cần theo dõi chi tiết để chẩn đoán lỗi."

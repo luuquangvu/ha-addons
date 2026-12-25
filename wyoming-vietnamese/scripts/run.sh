@@ -10,6 +10,16 @@ export APP_UID APP_GID
 
 echo "[INFO] Starting Wyoming Vietnamese App..."
 
+if [ -n "${ZEROTTS_VOICES_DIR:-}" ]; then
+  if [ -L "${ZEROTTS_VOICES_DIR}" ]; then
+    echo "[WARN] Ignoring symlink at ${ZEROTTS_VOICES_DIR}; local recordings unavailable." >&2
+    export ZEROTTS_VOICES_DIR=/dev/null
+  elif [ ! -d "${ZEROTTS_VOICES_DIR}" ]; then
+    mkdir -m 755 "${ZEROTTS_VOICES_DIR}" \
+      || echo "[WARN] Could not create ${ZEROTTS_VOICES_DIR}; check Media permissions." >&2
+  fi
+fi
+
 mkdir -p "${CACHE_DIR}" "${DOWNLOAD_DIR}"
 
 # Fix ownership once after an upgrade, or when the target directories were

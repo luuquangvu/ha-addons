@@ -67,7 +67,7 @@ Giúp Assist của Home Assistant nghe và trả lời bằng tiếng Việt t�
 2. Theo dõi tab **Log** cho tới khi dịch vụ báo đã sẵn sàng.
 
 > [!IMPORTANT]
-> Sau khi thay đổi tùy chọn, hãy **khởi động lại (Restart)** App. Các tùy chọn chỉ được đọc khi tiến trình khởi động. Sau khi đổi `tts_engine`, bạn cần **tải lại (Reload)** tích hợp **Wyoming Protocol** trong Home Assistant (**Cài đặt > Thiết bị & dịch vụ > Wyoming Protocol > ⋮ > Tải lại**) để áp dụng engine mới và cập nhật danh sách giọng đọc.
+> Sau khi thay đổi tùy chọn, hãy **khởi động lại (Restart)** App. Nếu đã đổi `tts_engine` hoặc `tts_voice`, hãy cập nhật danh sách giọng trong Home Assistant: vào **Cài đặt → Thiết bị & dịch vụ → Wyoming Protocol**, mở menu **⋮** của kết nối Wyoming Vietnamese và chọn **Tải lại (Reload)**.
 
 ### Bước 3: Tích hợp với Home Assistant
 
@@ -87,7 +87,7 @@ Hãy để **tắt** cho tới khi lần khởi động đầu tiên tải xong 
 ## Các Tùy chọn Cấu hình
 
 > [!NOTE]
-> Sau khi đổi `tts_engine`, hãy khởi động lại App và **tải lại (Reload)** tích hợp **Wyoming Protocol** trong Home Assistant (**Cài đặt > Thiết bị & dịch vụ > Wyoming Protocol > ⋮ > Tải lại**) để thay đổi và danh sách giọng đọc có hiệu lực.
+> Sau khi đổi `tts_engine` hoặc `tts_voice`, hãy khởi động lại App. Khi App sẵn sàng, vào **Cài đặt → Thiết bị & dịch vụ → Wyoming Protocol**, mở menu **⋮** của kết nối Wyoming Vietnamese và chọn **Tải lại (Reload)** để cập nhật danh sách giọng.
 >
 > Đối với thiết bị cấu hình thấp (như Raspberry Pi hoặc phần cứng tiết kiệm điện), khuyến nghị chọn `tts_engine: nghitts` và chỉ cấu hình duy nhất **1 giọng đọc** trong `tts_voice` (ví dụ: `ngoc-huyen-moi`) để giảm tải RAM/CPU và giúp hệ thống hoạt động mượt mà nhất.
 
@@ -97,6 +97,19 @@ Hãy để **tắt** cho tới khi lần khởi động đầu tiên tải xong 
 | `tts_engine` | `nghitts`                                                                   | Engine phát giọng đọc: `nghitts` (NghiTTS qua sherpa-onnx) hoặc `zerotts` (ZeroTTS qua GGML).                                         |
 | `tts_voice`  | `ngoc-huyen-moi, duy-onyx-moi, thanh-phuong-viettel, ngoc-ngan, mai-phuong` | Một hoặc nhiều mã giọng của engine đã chọn, ngăn cách bằng dấu phẩy và/hoặc khoảng trắng. Mã đầu tiên là giọng mặc định trong Assist. |
 | `log_level`  | `info`                                                                      | Đặt `debug` khi cần xem nhật ký chi tiết để chẩn đoán sự cố.                                                                          |
+
+### Tạo giọng cá nhân với ZeroTTS
+
+> [!IMPORTANT]
+> **Quyền ghi Media:** Home Assistant cấp quyền ghi cho toàn bộ `/media`. App chỉ dùng quyền ghi này khi khởi động để tạo thư mục chứa mẫu giọng `/media/wyoming-vietnamese` nếu thư mục chưa tồn tại. App không sửa, di chuyển hay xóa tệp trong Media. ZeroTTS lưu dữ liệu giọng đã tạo trong `/data/models/zerotts-voices` của App.
+
+1. Khởi động App một lần để tạo thư mục. Ghi **3–30 giây** lời nói rõ, không nhạc nền. Chỉ dùng giọng của bạn hoặc người đã đồng ý.
+2. Đặt tên tệp bằng chữ thường, không dấu, nối các từ bằng `-`, ví dụ `uyen-nhi.m4a`. Trong Home Assistant, dùng tài khoản quản trị vào **Media → My media → wyoming-vietnamese → Manage → Add media** và chọn tệp. ZeroTTS hỗ trợ WAV, M4A, MP3, FLAC và OGG (tối đa 32 MiB). Nên dùng tệp dưới 10 MiB để tránh giới hạn tải lên của một số phiên bản Home Assistant.
+3. Trong cấu hình App, chọn `tts_engine: zerotts` và thay danh sách `tts_voice` bằng `uyen-nhi, maichi`. Với cách đặt tên trên, chỉ cần bỏ đuôi tệp để có mã giọng mặc định `uyen-nhi`. ZeroTTS cũng nhận tên có dấu như `Uyên Nhi.m4a` và tự chuyển thành cùng mã `uyen-nhi`. Chỉ tải lên một trong hai tệp và tránh dùng mã của giọng có sẵn.
+4. Lưu và khởi động lại App. Lần đầu tạo giọng, ZeroTTS tải thêm khoảng 185 MB và xử lý bản ghi ngay trên thiết bị.
+5. Khi App sẵn sàng, vào **Cài đặt → Thiết bị & dịch vụ → Wyoming Protocol**. Mở menu **⋮** của kết nối Wyoming Vietnamese và chọn **Tải lại (Reload)** để cập nhật danh sách giọng. Sau đó, chọn giọng mới trong Assist.
+
+Sau khi tạo giọng thành công, bạn có thể xóa bản ghi khỏi Media. Dữ liệu giọng đã tạo vẫn còn trong App. Để ngừng sử dụng giọng, bỏ mã đó khỏi `tts_voice`, giữ lại ít nhất một giọng hợp lệ rồi lặp lại bước 4 và 5.
 
 ### Các giọng có sẵn
 
@@ -223,7 +236,7 @@ docker compose up --build -d
 
 ### 3. Đã đổi giọng trong `tts_voice` nhưng Home Assistant không hiển thị giọng mới
 
-- Các tùy chọn cấu hình chỉ có hiệu lực khi App khởi động lại. Sau khi lưu cấu hình và khởi động lại App, bạn hãy vào Home Assistant > **Cài đặt (Settings)** > **Thiết bị & Dịch vụ (Devices & Services)** > tìm tích hợp **Wyoming Protocol** > bấm vào biểu tượng dấu 3 chấm góc phải và chọn **Tải lại (Reload)** để Home Assistant đồng bộ danh sách giọng mới.
+- Sau khi lưu cấu hình và khởi động lại App, vào **Cài đặt → Thiết bị & dịch vụ → Wyoming Protocol**. Mở menu **⋮** của kết nối Wyoming Vietnamese và chọn **Tải lại (Reload)** để Home Assistant cập nhật danh sách giọng.
 
 ### 4. Giọng đọc bị giật cục hoặc phản hồi chậm trên Raspberry Pi
 

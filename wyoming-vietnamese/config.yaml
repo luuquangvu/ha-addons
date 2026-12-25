@@ -9,6 +9,9 @@ arch:
 homeassistant: 2025.7.0
 startup: services
 init: false
+map:
+  - type: media
+    read_only: false
 ports:
   10300/tcp: 10300
 ports_description:
@@ -16,6 +19,7 @@ ports_description:
 environment:
   CACHE_DIR: /data/cache
   DOWNLOAD_DIR: /data/models
+  ZEROTTS_VOICES_DIR: /media/wyoming-vietnamese
   WYOMING_PORT: "10300"
 options:
   stt_engine: zipformer
