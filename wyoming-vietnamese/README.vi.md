@@ -91,12 +91,12 @@ Hãy để **tắt** cho tới khi lần khởi động đầu tiên tải xong 
 >
 > Đối với thiết bị cấu hình thấp (như Raspberry Pi hoặc phần cứng tiết kiệm điện), khuyến nghị chọn `tts_engine: nghitts` và chỉ cấu hình duy nhất **1 giọng đọc** trong `tts_voice` (ví dụ: `ngoc-huyen-moi`) để giảm tải RAM/CPU và giúp hệ thống hoạt động mượt mà nhất.
 
-| Tùy chọn     | Mặc định                                                                    | Mô tả                                                                                                                                 |
-| ------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `stt_engine` | `zipformer`                                                                 | Engine nhận diện giọng nói (STT): `zipformer` (30M, siêu nhẹ) hoặc `gipformer` (Gipformer 1.5 68M SOTA).                              |
-| `tts_engine` | `nghitts`                                                                   | Engine phát giọng đọc: `nghitts` (NghiTTS qua sherpa-onnx) hoặc `zerotts` (ZeroTTS qua GGML).                                         |
-| `tts_voice`  | `ngoc-huyen-moi, duy-onyx-moi, thanh-phuong-viettel, ngoc-ngan, mai-phuong` | Một hoặc nhiều mã giọng của engine đã chọn, ngăn cách bằng dấu phẩy và/hoặc khoảng trắng. Mã đầu tiên là giọng mặc định trong Assist. |
-| `log_level`  | `info`                                                                      | Đặt `debug` khi cần xem nhật ký chi tiết để chẩn đoán sự cố.                                                                          |
+| Tùy chọn     | Mặc định                       | Mô tả                                                                                                                                 |
+| ------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `stt_engine` | `zipformer`                    | Engine nhận diện giọng nói (STT): `zipformer` (30M, siêu nhẹ) hoặc `gipformer` (Gipformer 1.5 68M SOTA).                              |
+| `tts_engine` | `nghitts`                      | Engine phát giọng đọc: `nghitts` (NghiTTS qua sherpa-onnx) hoặc `zerotts` (ZeroTTS qua GGML).                                         |
+| `tts_voice`  | `ngoc-huyen-moi, duy-onyx-moi` | Một hoặc nhiều mã giọng của engine đã chọn, ngăn cách bằng dấu phẩy và/hoặc khoảng trắng. Mã đầu tiên là giọng mặc định trong Assist. |
+| `log_level`  | `info`                         | Đặt `debug` khi cần xem nhật ký chi tiết để chẩn đoán sự cố.                                                                          |
 
 ### Tạo giọng cá nhân với ZeroTTS
 
@@ -174,7 +174,7 @@ services:
       WYOMING_PORT: 10300
       STT_ENGINE: "zipformer"
       TTS_ENGINE: "nghitts"
-      TTS_VOICE: "ngoc-huyen-moi, duy-onyx-moi, thanh-phuong-viettel, ngoc-ngan, mai-phuong"
+      TTS_VOICE: "ngoc-huyen-moi, duy-onyx-moi"
       LOG_LEVEL: "info"
     volumes:
       - cache:/app/.cache
@@ -194,7 +194,7 @@ docker run -d \
   -p 10300:10300 \
   -e STT_ENGINE="zipformer" \
   -e TTS_ENGINE="nghitts" \
-  -e TTS_VOICE="ngoc-huyen-moi, duy-onyx-moi, thanh-phuong-viettel, ngoc-ngan, mai-phuong" \
+  -e TTS_VOICE="ngoc-huyen-moi, duy-onyx-moi" \
   -v wyoming-vietnamese-cache:/app/.cache \
   -v wyoming-vietnamese-models:/app/models \
   ghcr.io/luuquangvu/wyoming-vietnamese:latest

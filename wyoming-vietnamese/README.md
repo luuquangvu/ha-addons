@@ -91,12 +91,12 @@ Leave it **off** until the first start has finished downloading. The port is ope
 >
 > For low-end devices (e.g., Raspberry Pi or hardware with limited resources), choose `nghitts` with only **1 voice** in `tts_voice` (e.g., `ngoc-huyen-moi`) to reduce CPU/RAM usage and ensure the smoothest performance.
 
-| Option       | Default                                                                     | Description                                                                                                                    |
-| ------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `stt_engine` | `zipformer`                                                                 | Speech-to-text (STT) engine: `zipformer` (30M, ultra-lightweight) or `gipformer` (Gipformer 1.5 68M SOTA).                     |
-| `tts_engine` | `nghitts`                                                                   | TTS engine to use: `nghitts` (NghiTTS via sherpa-onnx) or `zerotts` (ZeroTTS via GGML).                                        |
-| `tts_voice`  | `ngoc-huyen-moi, duy-onyx-moi, thanh-phuong-viettel, ngoc-ngan, mai-phuong` | One or more voice IDs separated by commas and/or spaces for the selected engine. The first one is the default voice in Assist. |
-| `log_level`  | `info`                                                                      | Use `debug` for detailed logs while troubleshooting.                                                                           |
+| Option       | Default                        | Description                                                                                                                    |
+| ------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `stt_engine` | `zipformer`                    | Speech-to-text (STT) engine: `zipformer` (30M, ultra-lightweight) or `gipformer` (Gipformer 1.5 68M SOTA).                     |
+| `tts_engine` | `nghitts`                      | TTS engine to use: `nghitts` (NghiTTS via sherpa-onnx) or `zerotts` (ZeroTTS via GGML).                                        |
+| `tts_voice`  | `ngoc-huyen-moi, duy-onyx-moi` | One or more voice IDs separated by commas and/or spaces for the selected engine. The first one is the default voice in Assist. |
+| `log_level`  | `info`                         | Use `debug` for detailed logs while troubleshooting.                                                                           |
 
 ### Create a local voice with ZeroTTS
 
@@ -174,7 +174,7 @@ services:
       WYOMING_PORT: 10300
       STT_ENGINE: "zipformer"
       TTS_ENGINE: "nghitts"
-      TTS_VOICE: "ngoc-huyen-moi, duy-onyx-moi, thanh-phuong-viettel, ngoc-ngan, mai-phuong"
+      TTS_VOICE: "ngoc-huyen-moi, duy-onyx-moi"
       LOG_LEVEL: "info"
     volumes:
       - cache:/app/.cache
@@ -194,7 +194,7 @@ docker run -d \
   -p 10300:10300 \
   -e STT_ENGINE="zipformer" \
   -e TTS_ENGINE="nghitts" \
-  -e TTS_VOICE="ngoc-huyen-moi, duy-onyx-moi, thanh-phuong-viettel, ngoc-ngan, mai-phuong" \
+  -e TTS_VOICE="ngoc-huyen-moi, duy-onyx-moi" \
   -v wyoming-vietnamese-cache:/app/.cache \
   -v wyoming-vietnamese-models:/app/models \
   ghcr.io/luuquangvu/wyoming-vietnamese:latest

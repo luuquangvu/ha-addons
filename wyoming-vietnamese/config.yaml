@@ -24,7 +24,7 @@ environment:
 options:
   stt_engine: zipformer
   tts_engine: nghitts
-  tts_voice: ngoc-huyen-moi, duy-onyx-moi, thanh-phuong-viettel, ngoc-ngan, mai-phuong
+  tts_voice: ngoc-huyen-moi, duy-onyx-moi
   log_level: info
 schema:
   stt_engine: list(zipformer|gipformer)
