@@ -27,7 +27,7 @@ options:
   tts_voice: ngoc-huyen-moi, duy-onyx-moi
   log_level: info
 schema:
-  stt_engine: list(zipformer|gipformer)
+  stt_engine: list(zipformer|gipformer|tinyasr)
   tts_engine: list(nghitts|zerotts)
   tts_voice: str
   log_level: list(debug|info|warning|error)

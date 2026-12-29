@@ -15,9 +15,10 @@ Let Home Assistant Assist listen and answer in natural Vietnamese, entirely insi
 
 - **All-in-One STT & TTS**: Combines both speech-to-text and text-to-speech over a single Wyoming Protocol port (`10300`), saving system resources and simplifying Home Assistant configuration.
 - **100% Local & Privacy First**: All voice commands, recognition, and smart home responses are processed locally without cloud dependencies, API fees, or external data transmission.
-- **Dual High-Quality STT Engines**:
+- **Three STT Engines**:
   - **Zipformer Engine (`stt_engine: zipformer` - Default)**: Built on `hynt/Zipformer-30M-RNNT-6000h` (30M parameters) via `sherpa-onnx`. Ultra-lightweight with near-instant recognition latency and minimal resource consumption, ideal for Raspberry Pi 4/5 and NAS.
   - **Gipformer Engine (`stt_engine: gipformer`)**: Built on `g-group-ai-lab/gipformer1.5-68M-rnnt` (68M parameters) via `sherpa-onnx`. Delivers state-of-the-art (SOTA) accuracy with superior noise robustness, excelling at real-world conversations and diverse Northern, Central, and Southern dialects.
+  - **TinyASR Engine (`stt_engine: tinyasr`)**: Runs the Vietnamese INT4 model on the CPU using a Rust runtime. Silero VAD detects speech, and TinyASR returns a lowercase transcript when recording ends.
 - **Dual Next-Gen TTS Engines**:
   - **NghiTTS Engine (`tts_engine: nghitts`)**: Built on the VITS architecture (22.05 kHz) powered by the highly optimized C++ `sherpa-onnx` runtime. Sub-second response latency (< 0.2s) with minimal resource consumption, ideal for Raspberry Pi 4/5 and low-power hardware.
   - **ZeroTTS Engine (`tts_engine: zerotts`)**: Utilizes the ZeroTTS neural speech language model (GGUF Q8_0 format) with MOSS Audio Codec 48 kHz via C++ GGML runtime. Delivers studio-grade audio quality, vivid expression, and human-like natural phrasing.
@@ -29,14 +30,11 @@ Let Home Assistant Assist listen and answer in natural Vietnamese, entirely insi
 
 ## Quick Comparison: STT Engines
 
-| Criteria                  | Zipformer Engine (`zipformer` - Default)                 | Gipformer Engine (`gipformer`)                                                                   |
-| :------------------------ | :------------------------------------------------------- | :----------------------------------------------------------------------------------------------- |
-| **Model**                 | `hynt/Zipformer-30M-RNNT-6000h`                          | `g-group-ai-lab/gipformer1.5-68M-rnnt`                                                           |
-| **Core Architecture**     | Zipformer Transducer (INT8 ONNX) via `sherpa-onnx`       | Zipformer Transducer (INT8 ONNX) via `sherpa-onnx`                                               |
-| **Parameter Count**       | 30 million (30M)                                         | 68 million (68M)                                                                                 |
-| **Recognition Speed**     | Ultra-fast, minimal latency                              | Fast, smooth on modern hardware                                                                  |
-| **Recognition Qualities** | Extremely lightweight, standard smart home command vocab | SOTA accuracy, outstanding noise robustness, excels at real-life conversation and local dialects |
-| **Hardware Requirements** | Optimized for Raspberry Pi 4/5, Mini PC, NAS             | Well-suited for Raspberry Pi 5, x86 Mini PC, home servers                                        |
+| Engine                | Model                                  | Runtime          | Download                                 |
+| :-------------------- | :------------------------------------- | :--------------- | :--------------------------------------- |
+| `zipformer` (default) | `hynt/Zipformer-30M-RNNT-6000h`        | Sherpa-ONNX INT8 | 28.9 MiB                                 |
+| `gipformer`           | `g-group-ai-lab/gipformer1.5-68M-rnnt` | Sherpa-ONNX INT8 | 70.1 MiB                                 |
+| `tinyasr`             | `TelegramMessenger/TinyASR` (vi)       | Rust INT4        | 36.9 MiB including VAD, before unpacking |
 
 ---
 
@@ -93,7 +91,7 @@ Leave it **off** until the first start has finished downloading. The port is ope
 
 | Option       | Default                        | Description                                                                                                                    |
 | ------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| `stt_engine` | `zipformer`                    | Speech-to-text (STT) engine: `zipformer` (30M, ultra-lightweight) or `gipformer` (Gipformer 1.5 68M SOTA).                     |
+| `stt_engine` | `zipformer`                    | Speech-to-text (STT) engine: `zipformer`, `gipformer`, or `tinyasr`.                                                           |
 | `tts_engine` | `nghitts`                      | TTS engine to use: `nghitts` (NghiTTS via sherpa-onnx) or `zerotts` (ZeroTTS via GGML).                                        |
 | `tts_voice`  | `ngoc-huyen-moi, duy-onyx-moi` | One or more voice IDs separated by commas and/or spaces for the selected engine. The first one is the default voice in Assist. |
 | `log_level`  | `info`                         | Use `debug` for detailed logs while troubleshooting.                                                                           |
@@ -230,7 +228,7 @@ docker compose up --build -d
 
 ### 2. App takes long or exits on first start
 
-- **Check Internet Connection**: On first start, Internet access is required to download the selected STT model (Zipformer or Gipformer) and configured TTS voices (typically 1 to 3 minutes depending on network speed).
+- **Check Internet Connection**: The App needs Internet access to download new STT models and TTS voices. The first time you select `tinyasr`, it downloads the Vietnamese model and Silero VAD.
 - **Monitor Download Progress**: Check the **Log** tab in real-time to follow file downloads and SHA-256 integrity verification.
 - **Hardware Limitations**: If the system has limited RAM (< 2 GB), select `stt_engine: zipformer`, `tts_engine: nghitts`, and configure only 1 or 2 essential voices to conserve memory.
 
@@ -252,5 +250,6 @@ Built upon excellent open-source projects:
 - [zeroweight-ai/ZeroTTS](https://github.com/zeroweight-ai/ZeroTTS): ZeroTTS neural speech language models and C++ GGML runtime for `zerotts`.
 - [hynt](https://huggingface.co/hynt): Vietnamese speech-to-text recognition model `Zipformer-30M-RNNT-6000h` (STT).
 - [g-group-ai-lab](https://huggingface.co/g-group-ai-lab): Vietnamese speech-to-text recognition model `gipformer1.5-68M-rnnt` (STT).
+- [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr): Rust runtime for the [Vietnamese TinyASR model](https://huggingface.co/TelegramMessenger/TinyASR) with [Silero VAD](https://github.com/snakers4/silero-vad).
 - [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx): Highly optimized offline inference engine for STT and TTS.
 - [Wyoming Protocol](https://github.com/OHF-Voice/wyoming): Open voice assistant protocol for the Home Assistant ecosystem.

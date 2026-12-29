@@ -1,7 +1,7 @@
 configuration:
   stt_engine:
     name: Engine nhận diện giọng nói (STT)
-    description: "Engine nhận diện giọng nói (STT): zipformer (30M, siêu nhẹ) hoặc gipformer (Gipformer 1.5 68M SOTA)."
+    description: "Engine nhận diện giọng nói (STT): zipformer (30M, siêu nhẹ), gipformer (Gipformer 1.5 68M SOTA) hoặc tinyasr (INT4 chạy trên CPU)."
   tts_engine:
     name: Engine phát giọng đọc (TTS)
     description: "Engine phát giọng đọc (TTS): nghitts (NghiTTS qua sherpa-onnx) hoặc zerotts (ZeroTTS qua GGML)."
