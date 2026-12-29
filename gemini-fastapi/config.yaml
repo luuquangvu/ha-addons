@@ -30,6 +30,7 @@ options:
     - id: ""
       cookies: ""
       proxy: ""
+      authuser: ""
   log_level: info
 schema:
   api_key: password
